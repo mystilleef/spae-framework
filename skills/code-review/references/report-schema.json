@@ -60,7 +60,7 @@
         "properties": {
           "signature": {
             "type": "string",
-            "description": "Defect signature category:path:line-or-range:short-defect-slug, one per root cause, anchored at its primary site; keys ledger deduplication across runs."
+            "description": "Defect signature category:path:line-or-range:short-defect-slug, one per root cause, anchored at its earliest in-scope causal site; keys ledger deduplication across runs."
           },
           "severity": {
             "type": "string",
@@ -85,7 +85,7 @@
           },
           "trigger": {
             "type": "string",
-            "description": "Trigger passing the evidence threshold, premise test, and observability test: concrete, plausible input or state, reachable code path, and material impact."
+            "description": "Trigger passing the evidence threshold, premise test, and observability test: concrete, plausible input or state, reachable path through the earliest causal defect, and material impact."
           },
           "guidance": {
             "type": "object",
@@ -99,7 +99,7 @@
               },
               "solution": {
                 "type": "string",
-                "description": "Concrete, targeted, feasible fix sketch naming confirmed sites, APIs, and steps—never unverified claims, vague advice, a diff, or a full patch."
+                "description": "Concrete, targeted, feasible root-cause fix sketch naming confirmed sites, APIs, and steps—never a symptom-site workaround, diagnostic suppression, type weakening, unverified claim, vague advice, a diff, or a full patch."
               },
               "avoid": {
                 "type": "string",
@@ -116,7 +116,7 @@
     },
     "suppressed_findings": {
       "type": "array",
-      "description": "Findings carrying qualifying intent evidence, failing the evidence-threshold/premise/observability tests, needing an infeasible or disproportionate fix, or inherited entries falsified or out of scope, moved out of findings for audit; never shift result or verdict. Omit this key entirely when empty.",
+      "description": "Findings carrying qualifying intent evidence, failing the evidence-threshold/premise/observability tests, needing an infeasible, disproportionate, or workaround-only closure, or inherited entries falsified or out of scope, moved out of findings for audit; never shift result or verdict. Omit this key entirely when empty.",
       "items": {
         "type": "object",
         "required": [
@@ -130,7 +130,7 @@
         "properties": {
           "signature": {
             "type": "string",
-            "description": "Defect signature category:path:line-or-range:short-defect-slug, one per root cause, anchored at its primary site; keys ledger deduplication across runs."
+            "description": "Defect signature category:path:line-or-range:short-defect-slug, one per root cause, anchored at its earliest in-scope causal site; keys ledger deduplication across runs."
           },
           "severity": {
             "type": "string",
@@ -169,7 +169,7 @@
               },
               "solution": {
                 "type": "string",
-                "description": "Concrete, targeted, feasible fix sketch naming confirmed sites, APIs, and steps—never unverified claims, vague advice, a diff, or a full patch."
+                "description": "Concrete, targeted, feasible root-cause fix sketch naming confirmed sites, APIs, and steps—never a symptom-site workaround, diagnostic suppression, type weakening, unverified claim, vague advice, a diff, or a full patch."
               },
               "avoid": {
                 "type": "string",
@@ -183,7 +183,7 @@
           },
           "suppressionRationale": {
             "type": "string",
-            "description": "Quoted intent evidence and its source (commit, PR description, comment, or requester statement), the failed evidence-threshold/premise/observability test (missing, unreachable, implausible, or immaterial trigger; unconfirmed premise; no in-scope observable discriminator), fix infeasibility or disproportion, or falsified/out-of-scope inherited rationale."
+            "description": "Quoted intent evidence and its source (commit, PR description, comment, or requester statement), the failed evidence-threshold/premise/observability test (missing, unreachable, implausible, or immaterial trigger; unconfirmed premise; no in-scope observable discriminator), fix infeasibility, disproportion, or workaround-only closure, or falsified/out-of-scope inherited rationale."
           }
         }
       }

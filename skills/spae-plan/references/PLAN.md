@@ -9,9 +9,9 @@
 
 ## Assumptions
 
-- **Assumption**: [assumption]
-- **Out of scope**: [excluded item—note: git staging, commits, tags, and
-  releases lie strictly outside the plan]
+- **Assumption**: [`SPEC.md` or planning assumption—`None` when absent]
+- **Out of scope**: [`SPEC.md` or plan excluded item—note: git staging, commits,
+  tags, and releases lie strictly outside the plan]
 
 ## Task graph
 
@@ -31,11 +31,13 @@ flowchart TD
 - **Satisfies**: [Every R-NNN its Acceptance implements, for example R-001,
   R-003 | none (enabling task, see Context)]
 - **Intent**: [One line: the goal this task serves and why it matters]
-- **Context**: [Entry-point paths, plus facts a fresh agent can't derive,
-  including facts surfaced only while planning this task]
+- **Context**: [Entry-point paths, bounding `SPEC.md` or plan `Assumptions`,
+  enabling rationale when `Satisfies` reads `none`, plus facts a fresh agent
+  can't derive, including facts surfaced only while planning this task]
   - [Task-bound exclusion: settled rejection, residual risk, members a closed
-    line leaves unnamed, or a claim or distinction the premise or observability
-    test cuts, bounding this task's outcomes—if applicable]
+    line leaves unnamed, or a claim, distinction, or reading the premise,
+    observability, or ambiguity rules cut, bounding this task's outcomes—if
+    applicable]
 - **Scope**:
   - [Change surface—module, behavior, or contract—including direct dependents
     the change breaks; never an edit list]
@@ -57,6 +59,7 @@ flowchart TD
 ## Risk notes
 
 - [Risk or data loss potential]
-- [Residual risk carried from `SPEC.md`, or cut by closure, premise, or
-  observability bounds]
+- [Residual risk carried from `SPEC.md`, or cut by closure, premise,
+  observability, or ambiguity bounds—state worst case for unmeasured gains,
+  costs, model behaviors, or host behaviors]
 ````

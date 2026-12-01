@@ -19,9 +19,9 @@ argument-hint: "[optional: diff, commit, PR, file, or focus area]"
 
 Conduct a defensive, evidence-based review of local repository changes. Flag
 only plausible, material defects—incorrect behavior, data loss, security
-vulnerabilities, or crashes. Return prioritized findings with exact code
-citations and advisory fix guidance. Repeat runs over an identical scope extend
-the prior report and count only additions as new.
+vulnerabilities, or crashes. Return prioritized root-cause findings with exact
+code citations and advisory fix guidance. Repeat runs over an identical scope
+extend the prior report and count only additions as new.
 
 ## Input
 
@@ -81,13 +81,15 @@ Gather intent grounding matching the resolved scope:
      - Phase `N` carries heightened focus on category `N` in the order
        below—focus adds attention without narrowing scope, and every phase still
        scans all 8.
-     - Tag each candidate with a defect signature:
+     - Trace each candidate defect backward, read-only, to the earliest defect
+       in its causal chain, and tag it with a defect signature:
        `category:path:line-or-range:short-defect-slug`. Collapse instances
        sharing one root cause across call sites into one candidate, anchored at
-       its primary site and naming the sibling sites. Treat a candidate as new
-       only when no ledger entry describes the same defect or root
-       cause—signatures key the match, and a reworded slug, shifted range, or
-       sibling site never makes a known defect new.
+       its earliest in-scope causal site and naming sibling sites (noting any
+       upstream cause outside the diff). Treat a candidate as new only when no
+       ledger entry describes the same defect or root cause—signatures key the
+       match, and a reworded slug, shifted range, or sibling site never makes a
+       known defect new.
      - Append new candidates to the ledger after each phase, then record one
        phase line: focus category, code traced for it (or why none applies), and
        new-candidate count.
@@ -95,7 +97,8 @@ Gather intent grounding matching the resolved scope:
      - **Correctness**: logic, conditions, bounds, formulas, collection
        mutation.
      - **Null and type safety**: null/undefined `dereferences`, unchecked
-       Result/Option types, unsafe coercions.
+       Result/Option types, unsafe coercions, type-safety bypasses masking
+       reachable mismatches.
      - **Concurrency**: shared mutable state, lock release paths,
        `read-modify-write` atomicity, `async` race conditions.
      - **Security**: injection, `hardcoded` credentials, auth bypass, `PII` in
@@ -116,11 +119,13 @@ Gather intent grounding matching the resolved scope:
      plausible trigger plus material impact, recorded as its `trigger`—and the
      guide's premise and observability confirmation rules.
    - Confirm every emitted `guidance` entry's static premises (`solution`,
-     `pattern`, `tests`, `avoid`) per the guide's premise confirmation
-     rule—strip or replace any unconfirmed hint.
+     `pattern`, `tests`, `avoid`) per the guide's premise confirmation rule, and
+     confirm `guidance.solution` targets the traced root cause—never a
+     symptom-site workaround per the guide—stripping or replacing any
+     unconfirmed or superficial hint.
    - Rate severity by likelihood × impact, and weigh each finding's minimal
-     `guidance.solution` under the guide's fix feasibility and proportionality
-     rule.
+     root-cause `guidance.solution` under the guide's fix feasibility and
+     proportionality rule.
    - Drop out-of-scope or falsified new candidates. Never drop an inherited
      entry, so later runs keep its signature.
    - Route findings failing these tests—plus entries carrying qualifying intent
@@ -164,8 +169,9 @@ Gather intent grounding matching the resolved scope:
   defects.
 - Give every active `findings` entry grounded advisory `guidance` per
   `references/outcome-guide.md` `## Guidance` and premise test: the minimal,
-  targeted `solution`, plus `pattern`, `avoid`, and `tests` when confirmed and
-  helpful—never a diff, patch, or rewrite. Omit `guidance` from
+  targeted root-cause `solution`—never a symptom-site workaround per
+  `references/code-review-guide.md`—plus `pattern`, `avoid`, and `tests` when
+  confirmed and helpful, never a diff, patch, or rewrite. Omit `guidance` from
   `suppressed_findings` entries needing none, per `outcome-guide.md`
   **Proportional**.
 - Omit empty categories and "none found" sections.
@@ -195,30 +201,32 @@ Gather intent grounding matching the resolved scope:
 
 - Static analysis output checked when available and practical, with tool errors
   filtered through scope, `Don't flag`, and `VERIFY`.
-- Findings map to diff or file excerpts and line references, and every active
-  finding carries a `trigger` passing the evidence threshold, premise test,
-  observability test, and fix feasibility/proportionality.
+- Findings trace to their earliest causal defect and map to diff or file
+  excerpts and line references, and every active finding carries a `trigger`
+  passing the evidence threshold, premise test, observability test, and
+  root-cause fix feasibility/proportionality.
 - Severity reflects likelihood × user impact, with security _exploitability_
   assessed within the `model`, without requiring exploit development.
 - No self-recovering, fallback-only, or rerun-cleared finding outranks `Low`,
   and no `Nit` emits without a co-located non-inherited higher-severity finding.
 - Every active `guidance` follows `references/outcome-guide.md` `## Guidance`
-  and the guide's read-only premise confirmation rule, staying advisory without
-  applying or running fixes.
+  and the guide's read-only premise confirmation rule, with `guidance.solution`
+  targeting the traced root cause (never a symptom-site workaround) and staying
+  advisory without applying or running fixes.
 - Findings, advisory `guidance`, and report match workspace mandates.
 - `suppressed_findings` omits `guidance` when unneeded, and every entry cites
   qualifying intent evidence, the failed
   evidence-threshold/premise/observability test, fix
-  infeasibility/disproportion, or a falsified/out-of-scope inherited entry—never
-  a general or vague rationale.
+  infeasibility/disproportion/workaround-only closure, or a
+  falsified/out-of-scope inherited entry—never a general or vague rationale.
 - If findings or suppressed findings exist: `code-review-report.yaml` written,
   conforming to `references/report-schema.json`, with the grounded `model` and a
   `fingerprint` matching the PERSIST re-run of `scripts/fingerprint.sh`.
 - Ledger seeded only from a report whose `fingerprint` matches the _GATE_ run of
   `scripts/fingerprint.sh`—any other report deleted.
 - Every inherited entry re-proven under the same evidence, premise,
-  observability, severity, and feasibility/proportionality tests, then persisted
-  in `findings` or `suppressed_findings`—none dropped.
+  observability, severity, and root-cause feasibility/proportionality tests,
+  then persisted in `findings` or `suppressed_findings`—none dropped.
 - `Result` counts only non-inherited `findings` entries as new.
 - Ledger deduplication keys off the defect signature
   (`category:path:line-or-range:slug`), one entry per root cause—no phase counts

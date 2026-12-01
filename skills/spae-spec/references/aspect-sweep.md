@@ -6,8 +6,7 @@
 - Guard against buried requirements in dense or long input.
 - Audit traced claims for proposal defects before disposition.
 - Apply to the `Draft` path only.
-- Skip on `Revision` (`Revision` consumes `VERIFY.md` `R-NNN` findings
-  directly).
+- Skip on `Revision` (`Revision` consumes `VERIFY.md` findings directly).
 
 ## Categories and disposition
 
@@ -43,9 +42,10 @@
 
 ## Resume seeding
 
-- When the target holds a `SPEC.md`, reverse-map its entries (`R-NNN`,
-  `Out of scope`, `Assumptions`, `Testing strategy`, `## Guidance`) into
-  pre-seeded ledger signatures before phase one.
+- When the target holds a `SPEC.md`, reverse-map its entries (`## Goal`
+  `Success criteria`, `R-NNN`, `Out of scope`, `Assumptions`,
+  `Testing strategy`, `## Guidance`) into pre-seeded ledger signatures before
+  phase one.
 - Mark pre-seeded signatures as covered.
 - Still scan the full proposal each phase—pre-seeded signatures only remove
   duplicates.
@@ -65,6 +65,8 @@
     host or external events that fails the `outcome-guide.md` observability
     test—lacking a confirmed in-scope discriminator or explicitly specified
     mechanism.
+  - **Verification**: a claim demanding a human-handed step or failing the
+    `verification-guide.md` **Worst-case gate**.
   - **Gap**: work the goal entails that no claim covers—updates to direct
     dependents a change breaks, companions `AGENTS.md` requires, and goal or
     success criteria left unreached. Count only gaps on realistic input, as
@@ -82,9 +84,14 @@
   - Observability: narrow the disposition to the closest confirmed observable
     boundary and file the unobservable distinction under `Out of scope` as a
     residual risk.
-  - Gap: a new closed `R-NNN`, or `Assumptions` for a precondition. **Proposal
-    fidelity** governs a gap whose closure requires a rejected alternative, a
-    reopened closed list, an open class, an unobservable distinction, or
+  - Verification: replace a human-handed step with automated evidence or file as
+    an `Out of scope` residual risk. On **Worst-case gate** failure, carry an
+    unattended measurement as an `R-NNN` per **Recorded measurements**, else
+    drop the part depending on it to `Out of scope` citing its worst case.
+  - Gap: a new closed `R-NNN` on the source's own keys and events, or
+    `Assumptions` for a precondition. **Proposal fidelity** governs a gap whose
+    closure requires a rejected alternative, a reopened closed list, an open
+    class, a re-keyed source rule, an unobservable distinction, or
     disproportionate `KISS`/`YAGNI` machinery for a rare or fallback-only path.
   - Regression: narrow the claim's disposition to spare the behavior.
   - `AGENTS.md` violation: conform the claim's disposition to `AGENTS.md`.
@@ -108,8 +115,12 @@
 - Route `Validation` entries per `verification-guide.md`:
   - Translate each into the outcome it protects over the same input set.
   - Cheapest evidence the ladder admits → `Testing strategy`.
-  - None → `Out of scope` residual risk.
-  - Never carry recipes, rigs, coordinates, or case matrices.
+  - Measured gain, cost, model behavior, or host behavior → `R-NNN` proven by
+    reading its durable recording per **Recorded measurements**.
+  - Outcome lacking practical automated evidence → `Out of scope` residual risk,
+    stating its worst case per **Honest residuals** when applicable.
+  - Never carry recipes, rigs, coordinates, case matrices, measurement
+    verification steps, or human-handed steps.
 - Route mechanism claims per `outcome-guide.md`: carry each as the `R-NNN`
   stating its contract or outcome, and carry its mechanism into `## Guidance`
   under that `R-NNN` only after it passes the `outcome-guide.md` premise test

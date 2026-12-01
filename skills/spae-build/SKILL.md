@@ -45,9 +45,12 @@ audit scope.
 ## Workflow
 
 1. **GATE**—Make no writes:
-   - Parse `.spae/current/STATE.json` and self-heal missing metadata: `version`
+   - Parse `.spae/current/STATE.json` and self-heal omitted metadata: `version`
      (`"1.0"`), `workstream` (target directory name), `status` (`"active"`).
-     `PERSIST` writes the healed fields.
+     Halt on explicit `status` outside `"active"`. `PERSIST` writes the healed
+     fields.
+   - Confirm `.spae/current/PLAN.md` exists, holds content, and defines every
+     `STATE.json` `tasks` key (zero phantom keys) plus `cursor.active_task_id`.
    - Halt on any **Halt conditions** entry.
 2. **ORIENT**—State goal in one sentence:
    - `PLAN.md` stays unmodified, forward tasks stay unimplemented, and the task
@@ -57,10 +60,12 @@ audit scope.
      tasks as seams to keep open.
    - Capture the pre-task baseline per `references/cleanup-guide.md`.
    - Mark in progress—the sole write before `PERSIST`, which reruns repeat
-     safely: set `STATE.json` `tasks[active_task_id]` to `"in_progress"`.
+     safely: set `STATE.json` `tasks[active_task_id]` to `"in_progress"` and
+     confirm with a fresh read (rewriting and re-reading on mismatch).
 3. **PLAN**—Declare the implementation path:
    - Read `references/testing-guide.md`, each project testing guide covering the
-     files under test, and `references/shell-command-guide.md`.
+     files under test, `references/verification-guide.md`, and
+     `references/shell-command-guide.md`.
    - Map the test surface per behavior criterion on realistic input—input or
      state the task names or ordinary use produces, never contrived inputs,
      contrived harnesses, or adversarial host bypasses: expected behavior,
@@ -80,9 +85,13 @@ audit scope.
    - Preserved behavior at risk—existing runtime behavior the task's edits could
      break: an existing or new covering test passing on the pre-task and
      post-task state.
-   - Any other criterion—tooling, configuration, or docs: the minimal edit
-     meeting it, proven by its planned `Verification` step, or by reading for
-     prose per `references/verification-guide.md`—never a dedicated test.
+   - Any other criterion—tooling, configuration, docs, or recorded measurements:
+     the minimal edit meeting it, proven by its planned `Verification` step, or
+     by reading for prose and recorded measurements per
+     `references/verification-guide.md`—never a dedicated test. For a recorded
+     measurement, run its harness in scratch (leaving none outside the project's
+     own checks) and record its result in durable docs per **Recorded
+     measurements**.
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for the active task:
    - Audit task edits against the pre-task baseline using the Self-cleanup
@@ -144,9 +153,11 @@ audit scope.
   `Failed` with a diagnostic under `Findings`:
   - `.spae/current` missing or dangling.
   - `STATE.json` missing or holds unparseable JSON syntax.
-  - `STATE.json` `phase` other than `build`.
-  - `PLAN.md` missing, `cursor.active_task_id` missing, or the active task
-    absent from `PLAN.md`.
+  - `STATE.json` `phase` other than `build`, or explicit `status` other than
+    `"active"`.
+  - `PLAN.md` missing, empty, or malformed, `cursor.active_task_id` missing, or
+    the active task absent from `PLAN.md`.
+  - Any phantom key in `STATE.json` `tasks` (a task ID absent from `PLAN.md`).
   - `tasks[active_task_id]` reads `"done"`.
   - A `Dependencies` task not `"done"` in `tasks`.
   - The task can't pass within its scope:
@@ -178,6 +189,9 @@ audit scope.
 
 - Every `Acceptance` criterion passes.
 - Every task `Verification` step passes.
+- Every measured `Acceptance` outcome records a complete result per
+  `references/verification-guide.md` **Recorded measurements**, with no
+  measurement harness left in the project outside the project's own checks.
 - Relevant project tests pass with no new failures.
 - Every behavior criterion carries passing tests covering its realistic-input
   test surface—no contrived-input or adversarial-bypass bloat—and every
@@ -188,8 +202,9 @@ audit scope.
 - Implementation advances the task `Intent` and the plan `## Goal`, with no
   forward-task work performed.
 - The task diff breaks no **Scope control** or **Integrity** rule.
-- `STATE.json` specifies `phase: "check"`,
-  `tasks[active_task_id]: "in_progress"`, and the entry cursor.
+- `STATE.json` specifies `phase: "check"`, `status: "active"`,
+  `tasks[active_task_id]: "in_progress"`, and the entry cursor (with zero
+  phantom `tasks` keys), confirmed by fresh read.
 - This phase wrote no file outside **Write scope**.
 
 ## Result directives

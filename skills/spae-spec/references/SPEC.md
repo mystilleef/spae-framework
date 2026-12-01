@@ -15,8 +15,12 @@
 
 ## Testing strategy
 
-- **Approach**: [unit | integration | e2e | automated inspection—the cheapest
-  proving the requirements; follow `verification-guide.md`]
+- **Approach**: [unit | integration | e2e | programmatic seam | automated
+  inspection | prose reading | recorded measurement—the cheapest proving each
+  requirement, following `verification-guide.md`]
+- **Mapping**:
+  - `R-001`: [proving rung, prose reading, or durable recording—plus runnable
+    command when applicable]
 - **Expected behavior**: [What succeeds under valid inputs]
 - **Failure modes**: [What fails, errors, or rejects—if applicable]
 - **Edge cases**: [Boundary, empty, nil, or zero-value conditions—if applicable]
@@ -26,11 +30,14 @@
 
 - [Excluded item—reason]
 - [Outcome lacking practical automated evidence, a confirmed observable
-  discriminator, or settled premise evidence—residual risk]
+  discriminator, or settled premise evidence—residual risk, with worst case for
+  unmeasured gains, costs, model behaviors, or host behaviors]
 - Git repository management and release deployments—SPAE governs verified local
   source and test modifications only
 
 ## Assumptions
+
+[`None` when absent]
 
 - [Constraining assumption]
 

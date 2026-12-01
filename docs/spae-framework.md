@@ -47,11 +47,14 @@ and proving outcomes before advancing.
   unverifiable-without-a-human requirement classifies as a spec defect, not a
   valid testing or verification path.
 - **Practical verification**: prove outcomes with automated evidence an agent
-  produces unattended, never replicating manual human testing for its own sake.
-  Settle feasibility before execution, isolate runs from the user's live
-  environment, and record outcomes lacking practical evidence as residual risks.
-  Verification observes: `/check` and `/verify` rerun planned evidence on
-  finished work, so no step creates, regenerates, or overwrites what it judges.
+  produces unattended, never replicating manual human testing for its own sake
+  or handing a human a step. Settle feasibility before execution, isolate runs
+  from the user's live environment, execute empirical measurements as planned
+  work recorded in durable docs (keeping harnesses in scratch), and record
+  outcomes lacking practical evidence as residual risks—applying worst-case
+  assumptions and the worst-case gate. Verification observes: `/check` and
+  `/verify` rerun planned evidence on finished work (and read durable
+  recordings), so no step creates, regenerates, or overwrites what it judges.
   `verification-guide.md` defines the evidence ladder and these rules, and
   **Verification roles** assigns each phase its part.
 
@@ -59,19 +62,29 @@ and proving outcomes before advancing.
 
 Each phase skill states its own role, and no skill carries this list.
 
-- **`/spec`**: decide the cheapest evidence proving each requirement, and record
-  outcomes lacking practical evidence under `Out of scope`.
+- **`/spec`**: decide the cheapest evidence proving each requirement, carry
+  measured claims as `R-NNN`s proven by durable recordings, record outcomes
+  lacking practical evidence under `Out of scope` (with worst cases for
+  unmeasured empirical residuals), and enforce the worst-case gate.
 - **`/plan`**: bind each step to tooling confirmed available now, schedule
-  admitted new tooling as a task, and carry residual risks to `Risk notes`.
-- **`/inspect`**: challenge each step's feasibility, isolation, observation, and
-  proportionality, then rewrite failing steps or demote them to `Risk notes`.
+  admitted new tooling as a task, plan measured outcomes as durable-doc
+  recording work with harnesses in scratch, and carry residual risks (with worst
+  cases) to `Risk notes`.
+- **`/inspect`**: challenge each step's feasibility, isolation, observation,
+  proportionality, recorded-measurement compliance, and `Risk notes` worst
+  cases, then rewrite failing steps or demote them to `Risk notes`.
 - **`/build`, `/fix`**: execute steps as planned, never discovering, installing,
-  or calibrating tooling ad hoc, and fail fast on a step that can't run.
+  or calibrating tooling ad hoc, run measurement harnesses in scratch (leaving
+  none outside the project's own checks) while recording results in durable
+  docs, and fail fast on a step that can't run.
 - **`/check`**: run planned steps, and halt on a step that can't run for a cause
-  outside the task diff. Flag as a gap a step the diff leaves unable to run, or
-  a task-written test breaking `verification-guide.md`.
-- **`/verify`**: judge from automated evidence, treating residual risks as
-  observations, never verdict inputs.
+  outside the task diff. Flag as a gap a step the diff leaves unable to run, a
+  task-written test breaking `verification-guide.md`, a missing or incomplete
+  measurement recording whose worst case misses the outcome, or a measurement
+  harness left outside the project's own checks.
+- **`/verify`**: judge from automated evidence—flagging a measured `R-NNN`
+  lacking a complete recording whose worst case misses the requirement—and treat
+  `Out of scope` residual risks as observations, never verdict inputs.
 
 ## Execution guardrails
 
@@ -189,9 +202,11 @@ The framework distinguishes **Critical Execution State** (`phase`,
   - Unmet task dependencies.
   - A defect no in-scope source edit closes:
     - An infeasible or host-unobservable criterion (at `/check`, `/build`, or
-      `/fix`) requiring ungrounded host assumptions, private-API access, or
-      out-of-scope or excluded edits for lack of an observable discriminator.
-    - A root cause outside the task `Scope`.
+      `/fix`)—failing the premise or observability test, or requiring
+      unavailable tooling or dependencies, ungrounded host assumptions,
+      private-API access, or out-of-scope or excluded edits.
+    - A root cause outside the task `Scope` or requiring out-of-scope or
+      excluded edits.
     - A planned step that can't run, or a need for human presence.
   - Unresolvable environment blockers.
   - A `SPEC.md`-internal conflict no `PLAN.md` edit can resolve (at `/inspect`).
@@ -234,25 +249,39 @@ of work. The framework treats this file as immutable during the execution phase
 ### 4. `VERIFY.md` (The ephemeral revision signal)
 
 Created only when `/verify` detects gaps between implementation and
-specification. Contains evidence-backed findings—bugs and optimizations—stating
-unmet outcomes. A remedy appears only as a hard block's advisory `Guidance`.
+specification, or `workstream`-introduced harm or integrity violations. Contains
+evidence-backed findings:
+
+- **Hard blocks**: requirement misses, material harm, integrity violations,
+  check breaks, measurement misses, and spec defects. Each states its unmet
+  outcome or contract (or integrity compliance without a workaround) alongside
+  concrete realistic triggers where behavior applies, causal chains to the
+  earliest defect, and sibling `workstream` sites.
+- **Soft findings** and **Observations**: non-verdict context.
+- **Advisory `Guidance`**: root-cause remedy hints per hard block, never
+  symptom-site or integrity workarounds.
+
 `/spec` consumes this file to trigger a revision cycle. `/verify` deletes this
 file upon a successful pass.
 
 ### 5. `FIX.md` (The ephemeral gap signal)
 
 Created only when `/check` detects gaps between the active task's implementation
-and its `PLAN.md` entry, or implementation defects its changed code introduces.
-Contains:
+and its `PLAN.md` entry, or implementation defects or integrity violations its
+changed code introduces. Contains:
 
 - The task `Intent` and `Scope`.
 - Any task constraints, task-bound exclusions, decisions, and non-derivable
   facts the closures depend on.
-- Each gap as the unmet outcome on realistic input, passing the observability
-  test, with evidence—never the edit closing it—and pointers to the affected
-  files.
-- Advisory `Guidance`: the task's own, plus a closure hint per gap its evidence
-  grounds.
+- Each gap as the unmet outcome or contract (on realistic input where behavior
+  applies, or integrity compliance without a workaround), passing the premise
+  and observability tests—never the edit closing it—with file pointers and
+  reproducible evidence (for non-trivial gaps: concrete realistic trigger where
+  behavior applies, reachable path, causal chain to the earliest defect, and
+  sibling diff sites).
+- Advisory `Guidance`: the task's own (minus contradicted or workaround-inviting
+  hints), plus a root-cause closure hint per gap its evidence grounds—never a
+  symptom-site or `Integrity` workaround.
 
 Together they give full context to close the gaps without re-reading the whole
 plan. `/fix` consumes this file to scope its edits, then deletes it upon
@@ -334,17 +363,18 @@ task or to `/verify` once the plan concludes.
   `Guidance` on its merits, accepting, partially accepting, or ignoring it, and
   logs each divergence. Guards each preserved behavior at risk with a test
   passing on the pre-task and post-task state. Proves tooling, configuration,
-  and docs criteria through planned verification steps, or by reading for prose.
-  Runs project checks. Reads forward tasks to avoid foreclosing them but never
-  implements beyond the active task. Drives task verification to green, treating
-  a failing check as ordinary work—corrected at its cause—rather than a stop
-  signal. Fails the task only when it can't pass within its scope—an infeasible
-  or host-unobservable acceptance criterion requiring ungrounded host
-  assumptions, private-API access, or out-of-scope or excluded edits, a plan or
-  spec defect, or a broken external dependency—never by gaming a test or editing
-  the plan. When a task legitimately changes a contract, updates the tests it
-  invalidates to match, never weakening, skipping, or deleting a test to force a
-  pass.
+  and docs criteria through planned verification steps, or by reading for prose
+  and recorded measurements (running measurement harnesses in scratch, leaving
+  none outside the project's own checks). Runs project checks. Reads forward
+  tasks to avoid foreclosing them but never implements beyond the active task.
+  Drives task verification to green, treating a failing check as ordinary
+  work—corrected at its cause—rather than a stop signal. Fails the task only
+  when it can't pass within its scope—an infeasible or host-unobservable
+  acceptance criterion requiring ungrounded host assumptions, private-API
+  access, or out-of-scope or excluded edits, a plan or spec defect, or a broken
+  external dependency—never by gaming a test or editing the plan. When a task
+  legitimately changes a contract, updates the tests it invalidates to match,
+  never weakening, skipping, or deleting a test to force a pass.
 - **Output**: mutates source code. Leaves the active task `in_progress` in the
   `tasks` registry—`/check` owns the `done` transition and cursor advance.
   Updates `STATE.json` phase to `check`. The agent never edits `PLAN.md` during
@@ -354,23 +384,35 @@ task or to `/verify` once the plan concludes.
 
 - **Input**: `STATE.json` (cursor) + `PLAN.md` (active task in full) + source
   code + tests.
-- **Action**: self-heals metadata (injects missing `version`, `workstream`,
-  `status`) and state drift at entry (`tasks[active_task_id]` reading `todo` or
-  missing, corrected to `in_progress`), and halts if it reads `done`. Verifies
-  the active task's implementation against its `PLAN.md` entry. Runs project
-  checks and the task's own tests. Confirms every `Acceptance` outcome passes on
-  realistic input—never on contrived harnesses or adversarial host bypasses—and
-  every `Verification` step passes, with no gap against the task `Intent`. Halts
-  without writing `FIX.md` when an `Acceptance` line fails the observability
-  test. Reviews the changed code as a full reviewer:
-  - Harm it causes on realistic input—a crash, wrong output, a regression, a
-    broken stated contract—counts as a gap.
-  - Handling missing for a member outside a line's named members, and misses or
-    harm surfacing only under contrived harnesses or adversarial host bypasses,
-    count as observations.
-  - Reads source code for analysis only.
-  - Evaluates gaps strictly within the active task's declared scope and ignores
-    pre-existing uncommitted files outside task scope.
+- **Action**: self-heals metadata (`version`, `workstream`, `status`) and entry
+  state drift (`todo` or missing → `in_progress`, halting on `done`), grounds
+  the project's runtime execution model and trust boundaries, and verifies the
+  active task against `PLAN.md`:
+  - Runs project checks and task `Verification` steps, confirming every
+    `Acceptance` outcome on realistic input within the review model and no gap
+    against `Intent`.
+  - Traces each non-trivial failure backward, read-only, to the earliest defect
+    in its causal chain, checks sibling diff sites, and collapses sibling defect
+    or integrity sites sharing one root cause.
+  - Halts without writing `FIX.md` on an infeasible `Acceptance` line or any
+    `Acceptance`, `Verification`, `Intent`, or `Check` gap whose root-cause
+    closure requires edits outside task `Scope` or in an excluded area.
+  - Reviews tracked diffs and scoped _untracked_ task files for:
+    - Reachable, material implementation defects within task scope passing
+      **Reachable trigger** (synthetic reproduction proves mechanism, never
+      plausibility), **Material harm** (crash, wrong output, regression, or
+      broken stated contract), and read-only **Practical, proportional
+      root-cause closure** (never an `Integrity` workaround).
+    - Task-introduced `Integrity` violations (diagnostic suppressions,
+      type-contract weakening, config workarounds, weakened tests, gamed tests,
+      and symptom-site masking), even when checks pass.
+  - Relegates unconfirmed hypotheses, unnamed members, impractical closures
+    (redesigns, unavailable dependencies, public-contract breaks, unobservable
+    boundaries, disproportionate machinery, or workaround-only closures), and
+    misses or harm under contrived harnesses, hypothetical callers, out-of-model
+    threats, or adversarial host bypasses to observations.
+  - Reads source code for analysis only and ignores pre-existing uncommitted
+    files outside task scope.
 - **Output (Gaps found)**: writes `FIX.md` with the findings. Updates
   `STATE.json` phase to `fix`. The active task stays `in_progress`.
 - **Output (Clean)**: marks the active task `done` in the `tasks` registry. With
@@ -406,12 +448,28 @@ task or to `/verify` once the plan concludes.
 
 - **Input**: `STATE.json`, `SPEC.md`, `PLAN.md` (task IDs and `Scope`), and
   source code.
-- **Action**: compares implementation strictly against explicit `SPEC.md`
-  requirements. Restricts `Revision required` verdicts to hard
-  blocks—requirement failures or harm on realistic input, check breaks, or spec
-  defects—and relegates contrived harnesses, adversarial host bypasses,
-  theoretical edge cases, and handling missing for unnamed members to
-  observations. Acts as the final arbiter of `workstream` completion.
+- **Action**: grounds the project's runtime execution model and trust
+  boundaries, then compares implementation strictly against explicit `SPEC.md`
+  requirements. Acts as the final arbiter of `workstream` completion:
+  - Inspects `workstream` tracked diffs and scoped _untracked_ files across
+    `PLAN.md` task `Scope`s, tracing each non-trivial failure backward,
+    read-only, to its earliest causal defect and collapsing sibling harm or
+    integrity sites sharing one root cause.
+  - Restricts `Revision required` verdicts to hard blocks:
+    - Requirement failures on realistic input within the review model, check
+      breaks, measurement misses, and spec defects (premise-falsified,
+      unobservable, or unprovable requirements).
+    - `workstream`-caused harm passing **Reachable trigger** (synthetic
+      reproduction proves mechanism, never plausibility), **Material harm**, and
+      read-only **Practical, proportional root-cause closure** (never an
+      integrity workaround).
+    - `workstream`-introduced `integrity` violations (diagnostic suppressions,
+      type-contract weakening, config workarounds, weakened tests, gamed tests,
+      and symptom-site masking), even when checks pass.
+  - Relegates contrived harnesses, hypothetical callers, out-of-model threats,
+    adversarial host bypasses, unconfirmed hypotheses, theoretical edge cases,
+    impractical closures, workaround-only closures, and handling missing for
+    unnamed members to observations.
 - **Output (Revision required)**: creates `VERIFY.md` with detailed findings.
   Updates `STATE.json` with `status: revision_required`, `phase: spec`,
   `cursor: {}`, and `tasks: {}`.

@@ -59,6 +59,9 @@ paths, or clears on rerun or restart.
 - Type coercion producing wrong result (JS `==`, implicit string→int, etc.) →
   **Medium**
 - Result/Option/Either type unwrapped without handling error variant → **High**
+- Type-safety bypass or diagnostic suppression (`as any`, `!`, `@ts-ignore`,
+  `# type: ignore`) masking a reachable type or contract mismatch within the
+  `model` → **High**
 
 ### Concurrency
 
@@ -154,7 +157,9 @@ Omit items out of scope, plus:
 - **Evidence threshold**: establish each test below for every finding, inherited
   entries included, in every category:
   - **Concrete trigger**: named input or state.
-  - **Reachable path**: code path from trigger to defect.
+  - **Reachable path**: code path from trigger through the earliest defect in
+    its causal chain to the observable failure—anchoring the finding at the
+    root-cause site when in scope, not a downstream symptom site.
   - **Plausible trigger**: a realistic user action, configuration, or
     environment for the project's audience, within the review `model`. Contrived
     inputs—crafted path names, layouts absent from the project, contrived
@@ -192,15 +197,19 @@ Omit items out of scope, plus:
     `suppressed_findings`, citing the missing confirmation or discriminator.
     Strip or replace any unconfirmed hint inside `guidance`.
 - **Fix feasibility and proportionality**: weigh each finding's minimal
-  `guidance.solution` for feasibility and `KISS`/`YAGNI` proportionality. Route
-  the finding to `suppressed_findings`, citing the infeasibility or
-  disproportion, when closing it requires:
+  root-cause `guidance.solution` for feasibility and `KISS`/`YAGNI`
+  proportionality—never counting a symptom-site workaround (masking guard,
+  retry, timeout, catch-all, diagnostic suppression, type weakening, or test
+  weakening) as a valid closure. Route the finding to `suppressed_findings`,
+  citing the infeasibility, disproportion, or workaround-only closure, when
+  closing its root cause requires:
   - An unobservable discriminator, private internals, unavailable tooling or
     dependencies, breaking a public contract, or an out-of-scope architectural
     redesign.
   - Disproportionate state, timers, protocols, infrastructure, or defensive
     complexity relative to likelihood and impact—including rare triggers or
-    low-impact/fallback paths.
+    low-impact/fallback paths—or a symptom-site workaround as its only in-scope
+    closure.
 
 ## Calibration
 

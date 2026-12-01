@@ -22,8 +22,7 @@
 
 ## Design
 
-- **C1 [Component]**: [Interfaces, contracts, defined terms—no
-  mechanism]
+- **C1 [Component]**: [Interfaces, contracts, defined terms—no mechanism]
 
 ## Decisions
 
@@ -35,8 +34,7 @@
 
 - **[B/C ID]**:
   - **Pattern**: [`path:line` (`symbol`)—existing exemplar to mirror]
-  - **Solution**: [Recommended solution sketch naming key sites and
-    steps]
+  - **Solution**: [Recommended solution sketch naming key sites and steps]
   - **Tests**: [Test file to extend, fixtures to reuse, notable cases]
 
 ## Rejected
@@ -45,13 +43,14 @@
 
 ## Accepted limits
 
-- **L1**: [Limit or residual risk—why accepted]
+- **L1**: [Limit or residual risk—why accepted, plus worst case per
+  `verification-guide.md` when unmeasured]
 
 ## Verification
 
-| Outcome           | Evidence                                   |
-| ----------------- | ------------------------------------------ |
-| [B/P/C ID or aim] | [Existing test, tool, or seam—ladder rung] |
+| Outcome           | Evidence                                               |
+| ----------------- | ------------------------------------------------------ |
+| [B/P/C ID or aim] | [Test, tool, or seam—rung, or prose or recording read] |
 
 ## Evidence
 

@@ -69,15 +69,24 @@ Write it by these rules:
   it—so a consumer decides it met with finite evidence.
   - An open qualifier admits unnamed members: `routine`, `such as`, an
     unterminated `including`, `any form`, `applicable`, `safe`, `where known`,
-    or an unbounded universal trigger quantifier (`any <event>`,
-    `every <trigger>`, `all <mechanism>`) lacking enumerated triggers or a cited
-    decision.
+    an unbounded universal trigger quantifier (`any <event>`, `every <trigger>`,
+    `all <mechanism>`) lacking enumerated triggers or a cited decision, or an
+    ordering or history qualifier (`late`, `stale`, `obsolete`, `newer`,
+    `older`, `out of order`) lacking a named ordering key.
   - Every classifying, branching, or enum-valued outcome closes both its output
     set and its **input partition**—the observable condition mapping inputs or
     runtime states to each named output value.
-  - Restate an open line as its named members, input partition, or triggers, and
-    file unnamed, unmapped, or ambiguous cases and host bypasses as residual
-    risks among the unit's exclusions.
+  - Restate an open line as its named members, input partition, or triggers,
+    drawn from what the unit's **source**—the input it derives from—names or its
+    stated model directly implies, and file unnamed, unmapped, or ambiguous
+    cases and host bypasses as residual risks among the unit's exclusions:
+    - Close asynchronous or concurrent behavior per named event and key—what
+      each event does to the state its key names—never as an invariant over
+      every interleaving, settle order, or history.
+    - Re-keying a rule onto another key or scope, or binding obligations across
+      keys the source keeps separate, adds scope, never closure.
+    - State, ordering, and failure handling confined to one source-named key and
+      its events stay admissible.
   - A closed member list counts as contract content—named values, encodings,
     cases—never a case matrix, and test wiring around it stays `Guidance`.
 - **Derivation test**: keep a binding context fact only when the consumer can't
@@ -102,6 +111,16 @@ Write it by these rules:
     exclusions.
   - The test spares pure internal logic whose discriminator the unit creates and
     controls.
+- **Realistic input**: input or state the source names or ordinary use
+  produces—never a theoretical risk, contrived harness, or adversarial host
+  bypass.
+  - Ordinary concurrency counts: completions reordering as natural durations
+    allow, and state changing across an `await` or callback.
+  - A schedule needing work held past its natural duration, a clock pinned to a
+    boundary instant, or unrelated host mutations stacked mid-flight counts only
+    when the source names that sequence.
+  - A harness reproduces mechanism, never plausibility: the sequence itself must
+    arise in ordinary use.
 - **Examples**: admit a concrete input→output example only to pin a behavior
   prose leaves ambiguous—never a case matrix.
 - **Accountability**: state every outcome as observable, falsifiable, and

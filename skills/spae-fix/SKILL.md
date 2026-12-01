@@ -27,6 +27,8 @@ Read only what the `## Gaps` items require:
 
 - `.spae/current/STATE.json`, with field reference, directives, and snapshots in
   `references/STATE.md`.
+- `.spae/current/PLAN.md`: task headers only (at `GATE`, for `STATE.json`
+  `tasks` parity).
 - `.spae/current/FIX.md`, carrying all task context: the task ID and title in
   its heading, `## Intent`, `## Scope`, an optional `## Context`, `## Gaps`
   items with `File`, `Expected`, `Actual`, `Evidence`, and optional `Guidance`,
@@ -48,11 +50,16 @@ audit scope.
 ## Workflow
 
 1. **GATE**—Make no writes:
-   - Parse `.spae/current/STATE.json` and self-heal missing metadata: `version`
+   - Parse `.spae/current/STATE.json` and self-heal omitted metadata: `version`
      (`"1.0"`), `workstream` (target directory name), `status` (`"active"`).
-     `PERSIST` writes the healed fields.
+     Halt on explicit `status` outside `"active"`. `PERSIST` writes the healed
+     fields.
    - Self-heal state drift: treat a `"todo"` or missing `tasks[active_task_id]`
      as `"in_progress"` until `PERSIST`.
+   - Confirm `.spae/current/PLAN.md` exists, holds content, and its task headers
+     define every `STATE.json` `tasks` key (zero phantom keys) plus
+     `cursor.active_task_id`, and confirm `.spae/current/FIX.md` exists, holds
+     content, parses cleanly, and targets `cursor.active_task_id`.
    - Halt on any **Halt conditions** entry.
 2. **ORIENT**—State goal in one sentence:
    - `FIX.md` stays unmodified until `PERSIST` deletes it, and the task diff
@@ -62,7 +69,8 @@ audit scope.
    - Capture the pre-task baseline per `references/cleanup-guide.md`.
 3. **PLAN**—Declare the remediation path:
    - Read `references/testing-guide.md`, each project testing guide covering the
-     files under test, and `references/shell-command-guide.md`.
+     files under test, `references/verification-guide.md`, and
+     `references/shell-command-guide.md`.
    - Trace each `## Gaps` item from its `Actual` and `Evidence` to its root
      cause—the earliest defect in its causal chain. Its `File` locates the gap,
      never the proven cause. Scale tracing to the gap: a leftover artifact or
@@ -81,8 +89,10 @@ audit scope.
      correcting its root cause and tests covering its test surface, including an
      existing or new test that fails on the pre-task state.
    - Any other gap—a leftover artifact, diff bloat, a defective test, a
-     static-check failure, or prose: the smallest edit closing it, with prose
-     proven closed by reading per `references/verification-guide.md`.
+     static-check failure, a recorded measurement, or prose: the smallest edit
+     closing it per `references/verification-guide.md` (run any measurement
+     harness in scratch, leave none outside the project's own checks, and prove
+     recordings and prose by reading).
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for the `## Gaps` items:
    - Audit task edits against the pre-task baseline using the Self-cleanup
@@ -94,18 +104,18 @@ audit scope.
 6. **PERSIST**—Write in order:
    - Write `STATE.json` per `references/STATE.md` exit snapshot.
    - Re-read `STATE.json`. On a mismatch against **Verification** state
-     criteria, rewrite and re-read before `REPORT`.
-
-   - Delete `.spae/current/FIX.md`.
-
+     criteria, rewrite and re-read before proceeding.
+   - Delete `.spae/current/FIX.md`, then confirm its absence before `REPORT`
+     (retrying deletion once on mismatch, halting on failure).
 7. **REPORT**—Emit result following result directives and using result template:
-   - `Result`: `Gaps addressed, FIX.md removed` after `PERSIST`, else `Failed`.
+   - `Result`: ``Gaps addressed, `FIX.md` removed`` after `PERSIST`, else
+     `Failed`.
    - List under `Findings`: each closed gap with its root cause, and one line
      per divergence from `Guidance`: `diverged from Guidance: <why>`.
 
 ## Directives
 
-- Optimize for agent, token, and context efficiency.
+- Optimize all operations for agent, token, and context efficiency.
 - Align with existing codebase patterns and avoid speculative design.
 - Derive each test from its gap's `Expected` result, never from the
   implementation's output.
@@ -143,11 +153,16 @@ audit scope.
   `Failed` with a diagnostic under `Findings`:
   - `.spae/current` missing or dangling.
   - `STATE.json` missing or holds unparseable JSON syntax.
-  - `STATE.json` `phase` other than `fix`.
+  - `STATE.json` `phase` other than `fix`, or explicit `status` other than
+    `"active"`.
   - `cursor.active_task_id` missing.
+  - `PLAN.md` missing, empty, or malformed, `cursor.active_task_id` absent from
+    `PLAN.md` task headers, or any phantom key in `STATE.json` `tasks` (a task
+    ID absent from `PLAN.md` task headers).
   - `tasks[active_task_id]` reads `"done"`.
-  - `FIX.md` missing, naming a task other than `cursor.active_task_id`, or
-    listing no `## Gaps` item.
+  - `FIX.md` missing, empty, or malformed (missing `## Intent`, `## Scope`, or
+    any gap missing `File`, `Expected`, `Actual`, or `Evidence`), naming a task
+    other than `cursor.active_task_id`, or listing no `## Gaps` item.
   - A gap can't close within its scope:
     - An infeasible `Expected` result—including one requiring ungrounded host
       assumptions, private-API access, or out-of-scope or excluded edits for
@@ -185,8 +200,11 @@ audit scope.
   passes the CI parity rules in `references/testing-guide.md`.
 - No self-introduced artifact remains per `references/cleanup-guide.md`.
 - The task diff breaks no **Scope control** or **Integrity** rule.
-- `STATE.json` specifies `phase: "check"`,
-  `tasks[active_task_id]: "in_progress"`, and the entry cursor.
+- `STATE.json` specifies `phase: "check"`, `status: "active"`,
+  `tasks[active_task_id]: "in_progress"`, and the entry cursor (with zero
+  phantom `tasks` keys), confirmed by fresh read.
+- `.spae/current/FIX.md` no longer exists after `PERSIST`, confirmed after
+  deletion.
 - This phase wrote no file outside **Write scope**.
 
 ## Result directives
@@ -202,8 +220,8 @@ audit scope.
   template as the final message, never on progress narration.
 - Set `Result` to exactly one template literal, verbatim. Report an early stop
   or halt lacking its own literal as `Failed`, with the reason under `Findings`.
-- Emit result template as live markdown—never in a code fence.
-- Output nothing outside template.
+- Emit the result template as live markdown—never in a code fence.
+- Output nothing outside the template.
 - Source every `SPAE Status` value from confirmed re-read, never from working
   memory of intent.
 
