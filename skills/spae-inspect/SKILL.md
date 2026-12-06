@@ -104,6 +104,9 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
      - Reliance failing **Live reliance**: rebind the consumer to an event or
        state its producer's `Acceptance` supplies when the consumer acts, else
        remove the reliance and record the cut in `Risk notes`.
+     - Producer failing `references/outcome-guide.md` **Consumer bound**: narrow
+       it to what consumers act on plus a named **Default outcome**, recording
+       the cut in `Risk notes`.
      - `Verification` step creating, regenerating, or overwriting what it
        judges, or relying on another run's report or on state that run left
        outside the project: rebind it per `references/verification-guide.md`,
@@ -157,8 +160,9 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
        owner—else narrow it as an open line.
      - For an unnamed exception carved into another line, name the exact fields,
        values, or slots it covers, else drop it.
-     - Narrow an open line to the members, keys, and events `SPEC.md` names,
-       else to the narrowest reading its requirement or task grounds.
+     - Narrow an open line—implicit domains included—to the members, keys, and
+       events `SPEC.md` names, else to the narrowest reading its requirement or
+       task grounds, closing any remainder with a named **Default outcome**.
      - Record the cut members in `## Assumptions` (`Out of scope`), in
        `Risk notes`, and—when they bound a task—as a task-bound exclusion, and
        log the bounded `SPEC.md` line under `Observations`.
@@ -370,7 +374,7 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
       dependent `Acceptance` changes, with no conflict against off-limits areas.
     - No hidden coupling: its `Scope` and `Acceptance` rely only on outputs of
       its `Dependencies` tasks, only through their stated `Acceptance`
-      contracts, and per **Live reliance**.
+      contracts, and per **Live reliance** and **Consumer bound**.
     - No line—`Intent`, `Scope`, `Acceptance`, `Context`,
       `Verification`—contradicts another of its lines, `## Goal`,
       `## Assumptions`, `## Risk notes`, any `SPEC.md` `R-NNN` (or narrowed

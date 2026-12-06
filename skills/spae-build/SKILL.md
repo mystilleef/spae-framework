@@ -64,8 +64,8 @@ audit scope.
      confirm with a fresh read (rewriting and re-reading on mismatch).
 3. **PLAN**—Declare the implementation path:
    - Read `references/testing-guide.md`, each project testing guide covering the
-     files under test, `references/verification-guide.md`, and
-     `references/shell-command-guide.md`.
+     files under test, `references/verification-guide.md`,
+     `references/outcome-guide.md`, and `references/shell-command-guide.md`.
    - Map the test surface per behavior criterion on realistic input—input or
      state the task names or ordinary use produces, never contrived inputs,
      contrived harnesses, or adversarial host bypasses: expected behavior,
@@ -164,6 +164,11 @@ audit scope.
     - An infeasible `Acceptance` criterion, including one requiring ungrounded
       host assumptions, private-API access, or out-of-scope or excluded edits
       for lack of an observable discriminator.
+    - An open `Acceptance` criterion—failing the `references/outcome-guide.md`
+      closure test, implicit domains included—whose unnamed members realistic
+      input reaches with an outcome no named **Default outcome** covers. Never
+      model those members ad hoc; name the line, its open dimension, and the
+      reached member under `Findings`.
     - A broken external dependency, a planned `Verification` step that can't
       run, or a step requiring human presence.
     - The task as written contradicting the plan `## Goal`, its `Intent`, or a
@@ -183,7 +188,7 @@ audit scope.
   - Never weaken, skip, delete, or game a test to force a pass.
   - Never mask an upstream fault at its symptom site—for example, a guard,
     retry, timeout, catch-all, or special case keyed to a test or `Verification`
-    input.
+    input. A **Default outcome** a binding line names never counts as masking.
 
 ## Verification
 

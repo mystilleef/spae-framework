@@ -84,7 +84,9 @@ Read only what the check requires:
      scan the task diff for sibling sites repeating that defect:
      - Halt per **Halt conditions** when root-cause closure of an `Acceptance`,
        `Verification`, `Intent`, or `Check` gap requires edits outside task
-       `Scope` or in an area `Context` excludes.
+       `Scope` or in an area `Context` excludes, or when a gap or defect on
+       realistic input falls among an open line's unnamed members no named
+       **Default outcome** covers.
      - Collapse sibling `Defect` or `Integrity` sites sharing one root cause
        into one `Gap` anchored at the earliest causal site (using `multiple:`
        when sibling sites or both a workaround site and its masked upstream
@@ -134,9 +136,13 @@ Read only what the check requires:
            pass absent a legitimate contract change.
          - Symptom-site masking: a guard, retry, timeout, catch-all, or special
            case keyed to a test, `Verification`, or `Evidence` input hiding an
-           upstream fault in the task diff.
+           upstream fault in the task diff—never a **Default outcome** a binding
+           line names.
        - A `Verification` step that fails or can't run for a cause inside the
-         task diff (such as missing isolation).
+         task diff (such as missing isolation). A failing task-written test
+         driving input `references/verification-guide.md` **Realistic tests**
+         rules out counts instead as the guide breach below, closed by replacing
+         that test, never by hardening its harness.
        - A project-check failure the task diff causes.
        - Speculative abstraction, _unrequested_ complexity, or defensive bloat
          the diff adds beyond what the task `Intent` and `Acceptance` require,
@@ -159,8 +165,9 @@ Read only what the check requires:
        - A concern outside task scope.
        - _Unrequested_ edge-case coverage.
        - A coverage extension: handling missing for a member outside a line's
-         named members—whether the line closes its class or leaves it open—while
-         every named member works and the change causes no harm.
+         named members—whether the line closes its class or leaves it open, host
+         states an implicit domain leaves unnamed included—while every named
+         member works and the change causes no harm.
        - Harm or an `Acceptance` miss confined to contrived input, crafted paths
          or layouts absent from the project, hypothetical callers on internal
          helpers, threats outside the `model`, adversarial host bypasses, or
@@ -286,6 +293,10 @@ Read only what the check requires:
   - An infeasible `Acceptance` line—failing the `references/outcome-guide.md`
     premise or observability test, or requiring unavailable tooling or
     dependencies, ungrounded host assumptions, or private-API access.
+  - An open `Acceptance` line—failing the closure test, implicit domains
+    included—whose unnamed members show a gap or defect on realistic input no
+    named **Default outcome** covers: settling its domain takes a plan decision.
+    Name the line, its open dimension, and the reached member under `Findings`.
   - An `Acceptance`, `Verification`, `Intent`, or `Check` gap whose root-cause
     closure requires edits outside task `Scope` or in an area `Context`
     excludes.
@@ -305,9 +316,9 @@ Read only what the check requires:
   tracked diffs and scoped _untracked_ task files reviewed for implementation
   defects, `Integrity` violations, and cleanup issues.
 - Every non-trivial failure traced read-only to its earliest causal defect,
-  sibling diff sites checked, out-of-scope or excluded root causes halted per
-  **Halt conditions**, and sibling `Defect` or `Integrity` instances sharing one
-  root cause collapsed into one `Gap`.
+  sibling diff sites checked, out-of-scope or excluded root causes and uncovered
+  open-line failures halted per **Halt conditions**, and sibling `Defect` or
+  `Integrity` instances sharing one root cause collapsed into one `Gap`.
 - Every finding matching an `ACT` `Gap` criterion carries `Gap`, every other
   finding carries `Observation`, every implementation-defect `Gap` passes all
   three admission gates (**Reachable trigger**, **Material harm**, and read-only

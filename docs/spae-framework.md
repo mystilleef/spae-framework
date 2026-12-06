@@ -38,8 +38,8 @@ and proving outcomes before advancing.
   the repository. Its lines stay closed, observable, and jointly satisfiable,
   and its `Context` names every exclusion bounding it. `/spec` audits the
   requirement set and `/inspect` audits tasks against the `outcome-guide.md`
-  **Closure test**, **Premise test**, **Observability test**, and
-  **Self-contained units**.
+  **Closure test**, **Premise test**, **Observability test**, **Consumer
+  bound**, and **Self-contained units**.
 - **Full autonomy**: no phase, task, or verification step may require human
   execution, an attended or interactive terminal, or a human physically present
   to observe or respond. Deterministic, unattended automated waits—polling,
@@ -49,12 +49,13 @@ and proving outcomes before advancing.
 - **Practical verification**: prove outcomes with automated evidence an agent
   produces unattended, never replicating manual human testing for its own sake
   or handing a human a step. Settle feasibility before execution, isolate runs
-  from the user's live environment, execute empirical measurements as planned
-  work recorded in durable docs (keeping harnesses in scratch), and record
-  outcomes lacking practical evidence as residual risks—applying worst-case
-  assumptions and the worst-case gate. Verification observes: `/check` and
-  `/verify` rerun planned evidence on finished work (and read durable
-  recordings), so no step creates, regenerates, or overwrites what it judges.
+  from the user's live environment, execute requested empirical measurements
+  as planned work recorded in durable docs (keeping harnesses in scratch), and
+  record outcomes lacking practical evidence as residual risks—applying
+  worst-case assumptions and the worst-case gate. Verification observes:
+  `/check` and `/verify` rerun planned evidence on finished work (and read
+  durable recordings), so no step creates, regenerates, or overwrites what it
+  judges.
   `verification-guide.md` defines the evidence ladder and these rules, and
   **Verification roles** assigns each phase its part.
 
@@ -63,9 +64,9 @@ and proving outcomes before advancing.
 Each phase skill states its own role, and no skill carries this list.
 
 - **`/spec`**: decide the cheapest evidence proving each requirement, carry
-  measured claims as `R-NNN`s proven by durable recordings, record outcomes
-  lacking practical evidence under `Out of scope` (with worst cases for
-  unmeasured empirical residuals), and enforce the worst-case gate.
+  requested measurements as `R-NNN`s proven by durable recordings, record
+  outcomes lacking practical evidence under `Out of scope` (with worst cases
+  for unmeasured empirical residuals), and enforce the worst-case gate.
 - **`/plan`**: bind each step to tooling confirmed available now, schedule
   admitted new tooling as a task, plan measured outcomes as durable-doc
   recording work with harnesses in scratch, and carry residual risks (with worst
@@ -205,6 +206,9 @@ The framework distinguishes **Critical Execution State** (`phase`,
       `/fix`)—failing the premise or observability test, or requiring
       unavailable tooling or dependencies, ungrounded host assumptions,
       private-API access, or out-of-scope or excluded edits.
+    - An open criterion (at `/check`, `/build`, or `/fix`)—failing the closure
+      test—whose unnamed members realistic input reaches with an outcome no
+      named default covers, since settling its domain takes a plan decision.
     - A root cause outside the task `Scope` or requiring out-of-scope or
       excluded edits.
     - A planned step that can't run, or a need for human presence.
@@ -305,7 +309,8 @@ task or to `/verify` once the plan concludes.
   (`phase: spec`, `status: active`), or, on `status: revision_required` with
   `VERIFY.md` present, write a new `SPEC.md` from scratch using `VERIFY.md`
   findings and source inspection, halting otherwise. Audits the draft so its
-  requirements hold jointly, close input partitions and event quantifiers,
+  requirements hold jointly, close input partitions, event quantifiers, and
+  implicit host-state domains (naming a default outcome for any remainder),
   confirm observable host discriminators, and self-heal conflicts by precedence,
   never halting on them.
 - **Output**: writes `SPEC.md`. Resets `STATE.json` (`phase: plan`,
@@ -321,8 +326,8 @@ task or to `/verify` once the plan concludes.
 - **Action**: decomposes the specification into a Directed Acyclic Graph (`DAG`)
   of atomic tasks. Orders tasks by dependency and risk. Ensures each task
   carries one outcome group, stands alone, passes the premise and observability
-  tests without widening ambiguous `SPEC.md` terms, and leaves the system in a
-  working state. Treats repository code as read-only.
+  tests and the consumer bound without widening ambiguous `SPEC.md` terms, and
+  leaves the system in a working state. Treats repository code as read-only.
 - **Output**: overwrites `PLAN.md`. Initializes `tasks` to `todo`, resets
   `cursor: {}`, and updates `STATE.json` phase to `inspect`.
 - **Write scope**: `PLAN.md` and `STATE.json`.
@@ -338,10 +343,11 @@ task or to `/verify` once the plan concludes.
   `Observations`. Rewrites plan lines and tasks that contradict `SPEC.md`,
   source code, each other, or themselves—`SPEC.md` arbitrates requirements,
   source code facts. Bounds each open, widened, or host-unobservable plan line
-  to the closest `SPEC.md`-grounded observable contract, recording cut
-  distinctions as task-bound exclusions and in `Risk notes`. Halts without
-  writing on a `SPEC.md`-internal conflict no `PLAN.md` edit can resolve. Reads
-  source code for analysis only.
+  to the closest `SPEC.md`-grounded observable contract—closing any remainder
+  with a named default outcome and limiting producer obligations to what their
+  consumers act on—recording cut distinctions as task-bound exclusions and in
+  `Risk notes`. Halts without writing on a `SPEC.md`-internal conflict no
+  `PLAN.md` edit can resolve. Reads source code for analysis only.
 - **Output**: overwrites `PLAN.md` with the optimized version. When refinement
   resizes the task set, renumbers to contiguous `T-NNN` IDs, updates every
   in-plan reference, and re-derives the `STATE.json` `tasks` registry to match.
@@ -371,10 +377,12 @@ task or to `/verify` once the plan concludes.
   work—corrected at its cause—rather than a stop signal. Fails the task only
   when it can't pass within its scope—an infeasible or host-unobservable
   acceptance criterion requiring ungrounded host assumptions, private-API
-  access, or out-of-scope or excluded edits, a plan or spec defect, or a broken
-  external dependency—never by gaming a test or editing the plan. When a task
-  legitimately changes a contract, updates the tests it invalidates to match,
-  never weakening, skipping, or deleting a test to force a pass.
+  access, or out-of-scope or excluded edits, a plan or spec defect (an open
+  criterion no named default closes included), or a broken external
+  dependency—never by gaming a test, modeling unnamed members ad hoc, or editing
+  the plan. When a task legitimately changes a contract, updates the tests it
+  invalidates to match, never weakening, skipping, or deleting a test to force a
+  pass.
 - **Output**: mutates source code. Leaves the active task `in_progress` in the
   `tasks` registry—`/check` owns the `done` transition and cursor advance.
   Updates `STATE.json` phase to `check`. The agent never edits `PLAN.md` during
@@ -394,7 +402,8 @@ task or to `/verify` once the plan concludes.
   - Traces each non-trivial failure backward, read-only, to the earliest defect
     in its causal chain, checks sibling diff sites, and collapses sibling defect
     or integrity sites sharing one root cause.
-  - Halts without writing `FIX.md` on an infeasible `Acceptance` line or any
+  - Halts without writing `FIX.md` on an infeasible `Acceptance` line, an open
+    one whose unnamed members show a gap no named default covers, or any
     `Acceptance`, `Verification`, `Intent`, or `Check` gap whose root-cause
     closure requires edits outside task `Scope` or in an excluded area.
   - Reviews tracked diffs and scoped _untracked_ task files for:
@@ -439,7 +448,8 @@ task or to `/verify` once the plan concludes.
   only when a gap can't close within scope—an infeasible or host-unobservable
   finding requiring ungrounded host assumptions, private-API access, or
   out-of-scope or excluded edits, a root cause outside the task `Scope`, a plan
-  or spec defect, or a broken external dependency.
+  or spec defect (an open criterion no named default closes included), or a
+  broken external dependency.
 - **Output**: mutates source code. Updates `STATE.json` phase to `check`, then
   deletes `FIX.md`. The active task stays `in_progress`, and the agent never
   marks it `done` or edits `PLAN.md`.

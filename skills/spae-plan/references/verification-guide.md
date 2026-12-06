@@ -29,6 +29,9 @@ replicate manual human testing for its own sake.
   - Reserve browser, GUI, emulator, and native-input evidence for outcomes no
     test or programmatic seam reaches.
   - Never re-prove logic unit or contract tests already cover.
+- **Realistic tests**: a test drives `outcome-guide.md` **Realistic input**
+  through public entry points. Replace a failing test driving other input, and
+  code serving only that input, rather than hardening its harness.
 - **Translate, don't transcribe**: convert a manual check into the outcome it
   protects, then climb the ladder. A literal GUI re-enactment rarely qualifies.
 - **Feasibility before execution**: settle each step's tooling from concrete
@@ -71,9 +74,10 @@ replicate manual human testing for its own sake.
     reached without changing the code under test. Otherwise, record a residual
     risk.
 - **Recorded measurements**: a run measuring a gain, cost, model behavior, or
-  host behavior outside existing checks executes as planned work, never a
-  verification step, and records its result in the project's durable docs—value,
-  baseline, environment (build, model, settings), and date.
+  host behavior the originating request explicitly demands, outside existing
+  checks, executes as planned work, never a verification step, and records its
+  result in the project's durable docs—value, baseline, environment (build,
+  model, settings), and date.
   - Keep its harness—pinned baselines, local models, one-shot comparisons—in
     scratch, never the project, unless the project's own checks already run it.
   - Verification judges the recording by reading—off the ladder, like
@@ -86,6 +90,6 @@ replicate manual human testing for its own sake.
     takes the worst result its cited, documented mechanism permits—zero gain and
     full documented cost for performance or cost, a regression for model or host
     behavior—and its residual risk states that assumption.
-  - **Worst-case gate**: keep a change only when it still pays under its
-    residual worst cases. Otherwise, prove the outcome through an unattended
-    **Recorded measurements** run, or drop the part depending on it.
+  - **Worst-case gate**: keep a change only when, judged from structure and
+    existing evidence, it still pays under its residual worst cases; otherwise,
+    drop the part depending on it. Never defer the decision to a measurement.

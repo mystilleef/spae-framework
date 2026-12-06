@@ -63,7 +63,8 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
    - Identify the direct dependents of each surface the plan changes, for
      preserved behaviors at risk.
    - Identify host or runtime API surfaces backing any runtime-state partition
-     or event-reactive behavior, to confirm observable discriminators.
+     or event-reactive behavior, to confirm observable discriminators and the
+     host states each behavior spans.
    - Identify the tooling evidence—declared dependencies, configs, scripts,
      installed binaries—each `Verification` step binds to.
 4. **ACT**—Draft `PLAN.md`:
@@ -184,9 +185,13 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
   - Keep every binding line across tasks, `## Goal`, and `## Assumptions` closed
     per the `references/outcome-guide.md` closure test (naming exact fields,
     values, or slots on every carved exception) by narrowing to `SPEC.md`
-    members, keys, and events, never through a re-keyed rule, recording its
-    unnamed members or host bypasses in `## Assumptions` (`Out of scope`), in
-    `Risk notes`, and—when they bound a task—as a task-bound exclusion.
+    members, keys, and events plus a named **Default outcome** for any
+    remainder, never through a re-keyed rule, recording its unnamed members or
+    host bypasses in `## Assumptions` (`Out of scope`), in `Risk notes`,
+    and—when they bound a task—as a task-bound exclusion.
+  - Bound each producer task's `Acceptance` per the
+    `references/outcome-guide.md` **Consumer bound**: the inputs and fields its
+    dependents' `Acceptance` and its `Satisfies` requirements act on.
   - Neither widen an ambiguous `SPEC.md` term into a stricter unverified runtime
     distinction nor carry it through unresolved. Resolve ambiguity from
     `SPEC.md` first, then codebase evidence, else narrow to the closest
@@ -344,7 +349,8 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
   - Their merge would outgrow one run.
   - Their merge would span outcome groups failing independently.
 - Every binding outcome belongs to one owner task, and a dependent relies on it
-  through the owner's `Acceptance`, never restating it.
+  through the owner's `Acceptance`, never restating it. Every producer task's
+  `Acceptance` passes the `references/outcome-guide.md` **Consumer bound**.
 - Every binding task line passes the `references/outcome-guide.md` substitution
   test. Every binding line across tasks, `## Goal`, and `## Assumptions` passes
   its closure and observability tests, carves no exception into another binding

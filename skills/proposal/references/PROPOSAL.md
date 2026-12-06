@@ -48,9 +48,9 @@
 
 ## Verification
 
-| Outcome           | Evidence                                               |
-| ----------------- | ------------------------------------------------------ |
-| [B/P/C ID or aim] | [Test, tool, or seam—rung, or prose or recording read] |
+| Outcome           | Evidence                                  |
+| ----------------- | ----------------------------------------- |
+| [B/P/C ID or aim] | [Test, tool, or seam—rung, or prose read] |
 
 ## Evidence
 

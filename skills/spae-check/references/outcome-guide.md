@@ -70,9 +70,15 @@ Write it by these rules:
   - An open qualifier admits unnamed members: `routine`, `such as`, an
     unterminated `including`, `any form`, `applicable`, `safe`, `where known`,
     an unbounded universal trigger quantifier (`any <event>`, `every <trigger>`,
-    `all <mechanism>`) lacking enumerated triggers or a cited decision, or an
+    `all <mechanism>`) lacking enumerated triggers or a cited decision, an
     ordering or history qualifier (`late`, `stale`, `obsolete`, `newer`,
-    `older`, `out of order`) lacking a named ordering key.
+    `older`, `out of order`) lacking a named ordering key, or a prohibition over
+    unnamed alternatives (`alone does not`, `no other`, `cannot stand in`) in
+    place of the evidence or state the line accepts.
+  - **Implicit domain**: an outcome reacting to a host or runtime action spans
+    every host state the action occurs in—modes, options, user hooks, focus,
+    versions—though its text names none. A line silent on a state dimension
+    whose variation changes the outcome stays open.
   - Every classifying, branching, or enum-valued outcome closes both its output
     set and its **input partition**—the observable condition mapping inputs or
     runtime states to each named output value.
@@ -80,6 +86,12 @@ Write it by these rules:
     drawn from what the unit's **source**—the input it derives from—names or its
     stated model directly implies, and file unnamed, unmapped, or ambiguous
     cases and host bypasses as residual risks among the unit's exclusions:
+    - **Default outcome**: close a partition's remainder with one named
+      outcome—`every other <input> → <outcome>`—that meets the source's intent,
+      typically a no-op or fail-closed result, filing its worst case as a
+      residual risk. Code implementing a named default never counts as
+      symptom-site masking.
+    - Restate a prohibition as the positive evidence or state the line accepts.
     - Close asynchronous or concurrent behavior per named event and key—what
       each event does to the state its key names—never as an invariant over
       every interleaving, settle order, or history.
@@ -106,11 +118,18 @@ Write it by these rules:
   discriminator**—a public field, event, signal, or return contract—or an
   explicitly specified mechanism separating those states or observing that
   trigger without ungrounded host assumptions or private internals.
+  - The discriminator holds in every host state the line covers: prefer a public
+    end state read after the host acts—resulting text, position, return
+    value—over correlating host event sequences. A mechanism predicting or
+    replicating the host's per-state internal behavior fails the test.
   - Narrow a line lacking one to the closest confirmed observable boundary, and
     file the unobservable distinction as a residual risk among the unit's
     exclusions.
   - The test spares pure internal logic whose discriminator the unit creates and
     controls.
+- **Consumer bound**: a unit producing state, events, or a handoff for other
+  units obliges itself only to the inputs and fields some consumer's binding
+  outcome acts on, routing the remainder to a named **Default outcome**.
 - **Realistic input**: input or state the source names or ordinary use
   produces—never a theoretical risk, contrived harness, or adversarial host
   bypass.
@@ -121,6 +140,8 @@ Write it by these rules:
     when the source names that sequence.
   - A harness reproduces mechanism, never plausibility: the sequence itself must
     arise in ordinary use.
+  - A state the host's own lifecycle rules out—work it cancels, a mode it never
+    reaches holding that state—never counts, however a harness forces it.
 - **Examples**: admit a concrete input→output example only to pin a behavior
   prose leaves ambiguous—never a case matrix.
 - **Accountability**: state every outcome as observable, falsifiable, and

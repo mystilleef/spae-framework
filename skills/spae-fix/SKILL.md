@@ -69,8 +69,8 @@ audit scope.
    - Capture the pre-task baseline per `references/cleanup-guide.md`.
 3. **PLAN**—Declare the remediation path:
    - Read `references/testing-guide.md`, each project testing guide covering the
-     files under test, `references/verification-guide.md`, and
-     `references/shell-command-guide.md`.
+     files under test, `references/verification-guide.md`,
+     `references/outcome-guide.md`, and `references/shell-command-guide.md`.
    - Trace each `## Gaps` item from its `Actual` and `Evidence` to its root
      cause—the earliest defect in its causal chain. Its `File` locates the gap,
      never the proven cause. Scale tracing to the gap: a leftover artifact or
@@ -168,6 +168,11 @@ audit scope.
       assumptions, private-API access, or out-of-scope or excluded edits for
       lack of an observable discriminator—or one contradicting `## Intent`,
       `## Context`, or another gap.
+    - An open `Expected` result—failing the `references/outcome-guide.md`
+      closure test, implicit domains included—whose closure needs handling for
+      members no named **Default outcome** covers. Never model those members ad
+      hoc; name the gap, its open dimension, and the reached member under
+      `Findings`.
     - A root cause outside the task `## Scope` or in an area `## Context`
       excludes.
     - A broken external dependency, an `Evidence` command or project check that
@@ -188,7 +193,8 @@ audit scope.
     `## Gaps` item requires it.
   - Never weaken, skip, delete, or game a test to force a pass.
   - Never mask an upstream fault at its symptom site—for example, a guard,
-    retry, timeout, catch-all, or special case keyed to the `Evidence` input.
+    retry, timeout, catch-all, or special case keyed to the `Evidence` input. A
+    **Default outcome** a binding line names never counts as masking.
 
 ## Verification
 

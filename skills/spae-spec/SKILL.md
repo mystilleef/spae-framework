@@ -78,7 +78,8 @@ Select path by target state:
    - `Revision`: source files each `VERIFY.md` finding names.
    - Both:
      - Host or runtime API surfaces backing any runtime-state partition or
-       event-reactive behavior, to confirm observable discriminators.
+       event-reactive behavior, to confirm observable discriminators and the
+       host states each behavior spans.
      - The tooling evidence—declared dependencies, configs, scripts, installed
        binaries—behind each candidate `Testing strategy` rung.
 4. **ACT**—Draft `SPEC.md` content:
@@ -157,12 +158,13 @@ Select path by target state:
     `Requirements`, `Testing strategy`, `Out of scope`, `Assumptions`), naming
     the exact fields, values, or slots on every exception carved into another
     binding line. Resolve unmapped proposal enums, unbounded trigger or ordering
-    quantifiers, and unconfirmed host discriminators during `/spec`—never
-    deferring them to `/plan`—from codebase, host API, and settled decision
-    evidence, closing each with the source's own members, keys, and events.
-    Narrow unobservable distinctions to the confirmed observable boundary, and
-    file unnamed, unmapped, or ambiguous cases, host bypasses, and cut
-    distinctions under `Out of scope` as residual risks.
+    quantifiers, implicit host-state domains, and unconfirmed host
+    discriminators during `/spec`—never deferring them to `/plan`—from codebase,
+    host API, and settled decision evidence, closing each with the source's own
+    members, keys, and events plus a named **Default outcome** for any
+    remainder. Narrow unobservable distinctions to the confirmed observable
+    boundary, and file unnamed, unmapped, or ambiguous cases, host bypasses, and
+    cut distinctions under `Out of scope` as residual risks.
   - Carry a proposal's design claim as the contract or outcome it delivers—a
     restatement, not a correction—at the granularity its keys, counts, cadences,
     and events supply, never as an open property (`never replaces newer data`)
@@ -173,8 +175,9 @@ Select path by target state:
   contract, exemplar `path:line`, and declared test file/fixture/tooling from
   repository files, manifests, type definitions, or isolated read-only
   checks—dropping or replacing any unconfirmed or workaround-only proposal or
-  `VERIFY.md` hint, and ensuring no hint contradicts binding lines, exclusions,
-  or repository facts.
+  `VERIFY.md` hint, keeping a confirmed one unless evidence shows it fails a
+  binding line, and ensuring no hint contradicts binding lines, exclusions, or
+  repository facts.
 - Match level of detail to task size, avoiding process bloat:
   - Require failure modes and edge cases only when the proposal, task, or
     `VERIFY.md` names them, or a branch, error path, or boundary the specified
@@ -196,14 +199,13 @@ Select path by target state:
   - Record outcomes lacking calibration-free evidence the guide admits as
     `Out of scope` residual risks, stating the worst case per **Honest
     residuals** for any unmeasured gain, cost, model behavior, or host behavior.
-  - Carry a measured gain, cost, model behavior, or host behavior as an `R-NNN`
-    whose `Testing strategy` proves it by reading its durable recording per
-    **Recorded measurements**—never as a measurement verification step or
-    human-handed step.
-  - A claim failing the guide's **Worst-case gate**: carry its measurement as an
-    `R-NNN` proven by **Recorded measurements** when an unattended run can
-    measure it, else drop the part depending on it to `Out of scope` citing its
-    worst case.
+  - Carry a measurement an explicit request—task, proposal, or `VERIFY.md`
+    finding—demands as an `R-NNN` whose `Testing strategy` proves it by reading
+    its durable recording per **Recorded measurements**—never as a measurement
+    verification step or human-handed step. Never create a measured `R-NNN` to
+    settle whether a part ships.
+  - A claim failing the guide's **Worst-case gate**: drop the part depending on
+    it to `Out of scope`, citing its worst case.
 - Consult `references/prose-protocol.md` and `references/outcome-guide.md`
   before drafting `SPEC.md`.
 - Refine and optimize `SPEC.md` for agent consumption: agents read it for varied
@@ -253,7 +255,8 @@ Select path by target state:
     explicit exclusions, under any heading. Each binds unless source code, host
     APIs, or `AGENTS.md` falsifies its premise or observability, proves it
     leaves the goal unreachable, or `references/verification-guide.md`
-    disqualifies it (a human-handed step or **Worst-case gate** failure).
+    disqualifies it as a human-handed step. The proposal already decided
+    shipping, so the **Worst-case gate** never unbinds a settled item.
   - Correct a claim only on a defect the ledger audit proves. Leave merely
     suboptimal design as written, never redesigning it.
   - Resolve by precedence, highest first: `AGENTS.md`, source code, the
@@ -348,7 +351,8 @@ Select path by target state:
 - Confirm `## Guidance` follows `references/outcome-guide.md` `## Guidance` and
   its premise test, keys only defined `R-NNN` IDs, and holds no hint that
   proposes a symptom-site workaround or contradicts binding lines, exclusions,
-  or repository facts.
+  or repository facts, and replaces no confirmed proposal hint absent evidence
+  it fails a binding line.
 - Confirm no **Contradictions** finding survives in `SPEC.md`.
 - Confirm zero requirements mandate git operations, package publishing, or
   release deployments.
@@ -366,9 +370,11 @@ Select path by target state:
     human-handed step, or evidence producing what it judges or relying on
     another run's report or on state that run left outside the project survives.
 - Confirm every `Out of scope` gain, cost, model behavior, or host behavior
-  residual states its worst case, every measured one maps to an `R-NNN` proven
-  by reading its durable recording per **Recorded measurements**, and no kept
-  requirement fails the guide's **Worst-case gate**.
+  residual states its worst case, every measurement an explicit request
+  demands maps to an `R-NNN` proven by reading its durable recording per
+  **Recorded measurements**, no `R-NNN` exists solely to settle whether a part
+  ships, and no kept requirement outside the proposal's settled items fails the
+  guide's **Worst-case gate**.
 - Confirm section depth matches task size, `Assumptions` writes `None` when
   absent, and no exclusion or assumption appears absent evidence.
 - Confirm every `Draft` aspect-ledger entry resolves to an `R-NNN`,

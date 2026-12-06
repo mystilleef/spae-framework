@@ -129,15 +129,17 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
            pass absent a legitimate contract change.
          - Symptom-site masking: a guard, retry, timeout, catch-all, or special
            case keyed to a test or `Testing strategy` input hiding an upstream
-           fault in `workstream` changes.
+           fault in `workstream` changes—never a **Default outcome** a binding
+           line names.
        - A project-check failure the `workstream` causes.
        - A measured `R-NNN` lacking a complete recording per
          `references/verification-guide.md` **Recorded measurements** when its
          worst case misses the requirement.
        - A spec defect: an `R-NNN` failing the `references/outcome-guide.md`
-         premise or observability test, or lacking available automated
-         evidence—such as one needing a human step or tooling the repository
-         never declares.
+         premise or observability test, failing its closure test with harm or a
+         miss on realistic input among unnamed members no named **Default
+         outcome** covers, or lacking available automated evidence—such as one
+         needing a human step or tooling the repository never declares.
      - **Soft finding**—never a verdict input:
        - Absent test coverage of explicit required behavior.
        - Speculative abstraction, defensive bloat, or complexity no `R-NNN`
@@ -149,8 +151,8 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
      - **Observation**—never a verdict input, even when reproduced:
        - Thin edge-case coverage.
        - A coverage extension: handling missing for a member outside an
-         `R-NNN`'s named members while every named member works and the changes
-         cause no harm.
+         `R-NNN`'s named members—host states an implicit domain leaves unnamed
+         included—while every named member works and the changes cause no harm.
        - Harm or an `R-NNN` miss surfacing only under contrived input, crafted
          paths or layouts absent from the project, hypothetical callers on
          internal helpers, threats outside the `model`, or adversarial host

@@ -72,7 +72,8 @@ Select path by argument:
    - Run planned experiments per **Constraints**, then delete their temporary
      directories.
    - `Draft`: draft per `references/PROPOSAL.md` and **Directives**.
-   - `Refine`: restructure the target per `references/PROPOSAL.md` and **Directives**.
+   - `Refine`: restructure the target per `references/PROPOSAL.md` and
+     **Directives**.
    - Refine with confirmed findings, resolving every open question per
      **Directives**.
 5. **VERIFY**—Loop over **Verification** criteria:
@@ -107,8 +108,8 @@ Select path by argument:
   and its rationale. Move a discarded claim to `Rejected` or `Accepted limits`
   with a one-line rationale, never silently.
 - **Evidence versus verification**:
-  - `Evidence`: how findings surfaced. Downstream readers treat it as context,
-    never obligations.
+  - `Evidence`: how findings surfaced, existing durable recordings included.
+    Downstream readers treat it as context, never obligations.
   - `Verification`: outcomes the implementation must prove, each paired with its
     cheapest proving evidence.
 - **YAGNI**: discard _unrequested_ scope, speculative design, and theoretical
@@ -117,9 +118,8 @@ Select path by argument:
 - **Size**: scale detail to task size, write `None` under a section without
   content, and keep headers intact.
 - **Proportional verification**, per `references/verification-guide.md`:
-  - Pair each outcome with the lowest evidence-ladder rung proving it, reading
-    for prose, or reading a durable recording per **Recorded measurements** for
-    a measured gain, cost, model behavior, or host behavior.
+  - Pair each outcome with the lowest evidence-ladder rung proving it, or with
+    reading for prose.
   - Require only tooling the repository already declares or installs.
   - File outcomes only a real GUI, browser, or native input can prove under
     `Accepted limits`. Require such evidence only when the task explicitly asks
@@ -129,13 +129,21 @@ Select path by argument:
     bookkeeping.
   - State each unmeasured gain, cost, model behavior, or host behavior's worst
     case under `Accepted limits` per **Honest residuals**, then apply the
-    **Worst-case gate**: prove it through **Recorded measurements**, or move the
-    part depending on it to `Rejected` with its worst-case rationale.
+    **Worst-case gate**, moving a failing part to `Rejected` with its
+    worst-case rationale.
 - **Open questions**: resolve each with prudent discretion—the smallest scope
   meeting the goal, and the conservative option when evidence stays
   insufficient:
   - Settle each into `Design`, `Decisions`, `Accepted limits`, or `Rejected`.
   - Never emit `Unverified`, open-question, _TODO_, or follow-up sections.
+- **Decide shipping**: settle every item—ship it through `Design` or
+  `Decisions`, or drop it under `Rejected`:
+  - Never make an item's shipping depend on a measurement, benchmark,
+    threshold, or experiment result left to downstream agents.
+  - Never schedule a measurement or benchmark run as a component, gate, or
+    `Verification` row, even where `references/verification-guide.md`
+    **Recorded measurements** admits one. Experiments the author runs while
+    drafting inform decisions the proposal settles.
 - **Plan boundary**: omit delivery ordering, task decomposition, and
   implementation sequencing, leaving them to whoever plans the work. A
   `Guidance` approach sketches one component's solution, never delivery order.
@@ -174,20 +182,20 @@ Select path by argument:
   `Accepted limits` included. No claim or rationale vanishes.
 - Every claim names something to build, preserve, decide, reject, accept, or
   suggest. No open question, `Unverified` item, _TODO_, or follow-up survives.
+- Every item ships or sits under `Rejected`: no item's shipping depends on a
+  measurement, benchmark, or threshold left to downstream agents.
 - Every `Design` claim passes the `references/outcome-guide.md` substitution
   test, and every claim outside `Guidance` passes its premise test. Every bound
   internal choice sits under `Decisions` with its rationale.
 - Every `Guidance` entry follows the `references/outcome-guide.md` `## Guidance`
   rules and keys a defined `B` or `C` ID.
 - Each `Verification` row names existing repository tooling and its ladder rung,
-  reading for prose, or reading a durable recording per
-  `references/verification-guide.md` **Recorded measurements** for a measured
-  gain, cost, model behavior, or host behavior. No new tooling, rig, recipe,
+  or reading for prose. No measurement, benchmark, new tooling, rig, recipe,
   coordinate, key sequence, or human-handed step appears.
 - GUI-, browser-, or native-input-only outcomes sit under `Accepted limits`,
   unless the task opted in or the repository declares the tooling.
 - Every unmeasured gain, cost, model behavior, or host behavior states its worst
-  case under `Accepted limits`, and no kept part fails the **Worst-case gate**.
+  case under `Accepted limits`, and every kept part still pays under it.
 - `Evidence` imposes no obligation. No delivery ordering or task decomposition
   appears.
 - Section depth matches task size.
