@@ -95,6 +95,9 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
    - Order tasks by dependency, risk, and vertical value.
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for `PLAN.md`:
+   - Audit the complete `PLAN.md` draft per `references/artifact-audit-guide.md`
+     for gaps, drifts, ambiguities, incoherency, duplications, inconsistencies,
+     and contradictions; return to `ACT` to fix every finding before proceeding.
    - For each failure: return to `ACT`, fix, then re-enter `VERIFY`:
      - Uncovered `R-NNN`: add a task.
      - Task serving no `R-NNN` and no enabling purpose: remove it.
@@ -221,8 +224,8 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
   - Carry `SPEC.md` residual risks—and each stated worst case—into `Risk notes`,
     stating the worst case per **Honest residuals** for any unmeasured gain,
     cost, model behavior, or host behavior planning adds.
-- Consult `references/prose-protocol.md` and `references/outcome-guide.md`
-  before drafting `PLAN.md`.
+- Consult `references/prose-protocol.md`, `references/outcome-guide.md`, and
+  `references/artifact-audit-guide.md` before drafting and auditing `PLAN.md`.
 - **IMPORTANT:** Return the result to the caller.
 
 ## Constraints
@@ -365,6 +368,9 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
 - Every `Guidance` line follows `references/outcome-guide.md` `## Guidance` and
   its premise test, and contradicts no binding line, exclusion, other `Guidance`
   line in the task, `AGENTS.md` rule, `SPEC.md` item, or repository fact.
+- Complete `PLAN.md` draft passes `references/artifact-audit-guide.md` with
+  zero gaps, drifts, ambiguities, incoherency, duplications, inconsistencies, or
+  contradictions.
 - Zero tasks mandate version control or release operations.
 - `STATE.json` specifies `phase: "inspect"`, `status: "active"`, `cursor: {}`,
   and `tasks` mapping every `PLAN.md` task ID to `"todo"` with zero phantom

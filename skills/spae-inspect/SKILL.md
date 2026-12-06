@@ -68,9 +68,9 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
    - Log notes that shouldn't expand scope as `Observations`, which change
      nothing.
    - Declare each finding's repair, halting on any **Halt conditions** entry.
-4. **ACT**—Apply each finding's repair to a working draft of `PLAN.md` matching
-   `references/PLAN.md`, changing nothing absent a `Must fix` or `Should fix`
-   finding:
+4. **ACT**—Repair every `PLAN`-recorded or `VERIFY`-surfaced `Must fix` or
+   `Should fix` finding in a working `PLAN.md` draft matching
+   `references/PLAN.md`, changing nothing absent such a finding:
    - Template, prose, or self-containment defect: conform to
      `references/PLAN.md` and `references/prose-protocol.md`, define
      non-standard terms on first use, and strip references to conversation
@@ -221,9 +221,12 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
      fields.
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for `PLAN.md`:
-   - For each failure: return to `ACT`, fix, then re-enter `VERIFY`.
-   - Exit only when every criterion passes.
-   - Halt only on a **Halt conditions** entry.
+   - Audit the complete `PLAN.md` draft per `references/artifact-audit-guide.md`
+     for gaps, drifts, ambiguities, incoherency, duplications, inconsistencies,
+     and contradictions; return to `ACT` to fix every finding before proceeding.
+   - Classify any audit finding as `Must fix` or `Should fix`; for any failure,
+     return to `ACT`, fix, then re-enter `VERIFY`.
+   - Exit only when every criterion passes; halt only on **Halt conditions**.
 6. **PERSIST**—Write in order:
    - Write the refined `PLAN.md` when any repair changed it.
    - Write `STATE.json` per `references/STATE.md` exit snapshot.
@@ -274,8 +277,8 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
   isolation, observation, proportionality, and recorded-measurement compliance,
   then rewrite a failing step, trim an excessive one, or demote it to
   `Risk notes` (with its worst case per **Honest residuals** when applicable).
-- Consult `references/prose-protocol.md` and `references/outcome-guide.md`
-  before editing `PLAN.md`.
+- Consult `references/prose-protocol.md`, `references/outcome-guide.md`, and
+  `references/artifact-audit-guide.md` before editing or auditing `PLAN.md`.
 - **IMPORTANT:** Return the result to the caller.
 
 ## Constraints
@@ -324,6 +327,9 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
 ## Verification
 
 - Every recorded `Must fix` and `Should fix` finding resolved in `PLAN.md`.
+- Complete `PLAN.md` draft passes `references/artifact-audit-guide.md` with
+  zero gaps, drifts, ambiguities, incoherency, duplications, inconsistencies, or
+  contradictions.
 - **`Must fix`** criteria—failure breaks requirements, contracts, safety, or
   verification:
   - `PLAN.md` holds at least one `T-NNN` task matching `references/PLAN.md`

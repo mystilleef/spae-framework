@@ -121,7 +121,11 @@ Select path by target state:
        `R-001`, never reusing the prior `SPEC.md`.
    - Apply **Directives** and **Constraints**, following `references/SPEC.md`
      structure.
-5. **VERIFY**—Loop over **Verification** criteria for `SPEC.md`:
+5. **VERIFY**—Loop over **Verification** criteria for `SPEC.md` (`Draft` and
+   `Revision`):
+   - Audit the complete `SPEC.md` draft per `references/artifact-audit-guide.md`
+     for gaps, drifts, ambiguities, incoherency, duplications, inconsistencies,
+     and contradictions; return to `ACT` to fix every finding before proceeding.
    - For each failure: return to `ACT`, fix, then re-enter `VERIFY`.
    - Exit only when every criterion passes.
    - Halt only on a **Halt conditions** entry.
@@ -206,8 +210,8 @@ Select path by target state:
     settle whether a part ships.
   - A claim failing the guide's **Worst-case gate**: drop the part depending on
     it to `Out of scope`, citing its worst case.
-- Consult `references/prose-protocol.md` and `references/outcome-guide.md`
-  before drafting `SPEC.md`.
+- Consult `references/prose-protocol.md`, `references/outcome-guide.md`, and
+  `references/artifact-audit-guide.md` before drafting and auditing `SPEC.md`.
 - Refine and optimize `SPEC.md` for agent consumption: agents read it for varied
   purposes, with no memory of this run. Keep it self-contained, explicit, and
   token-dense.
@@ -354,6 +358,9 @@ Select path by target state:
   or repository facts, and replaces no confirmed proposal hint absent evidence
   it fails a binding line.
 - Confirm no **Contradictions** finding survives in `SPEC.md`.
+- Complete `SPEC.md` draft passes `references/artifact-audit-guide.md` with
+  zero gaps, drifts, ambiguities, incoherency, duplications, inconsistencies, or
+  contradictions.
 - Confirm zero requirements mandate git operations, package publishing, or
   release deployments.
 - Confirm no spec item, testing strategy, or assumption in `SPEC.md` presumes

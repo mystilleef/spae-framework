@@ -50,10 +50,11 @@ Gather intent grounding matching the resolved scope:
      `model`. Otherwise delete the report if present.
 2. **ORIENT**—Read `references/code-review-guide.md` for categories, severity
    levels, decision rules, scope, and calibration. Read
-   `references/report-schema.json` as the output contract, and
+   `references/report-schema.json` as the output contract,
    `references/outcome-guide.md` (`## Guidance`, premise test, and observability
-   test) for static grounding of findings and advisory `guidance`. Anchor to
-   review goal and name what the review won't change.
+   test) for static grounding of findings and advisory `guidance`, and
+   `references/artifact-audit-guide.md` for pre-`PERSIST` report auditing.
+   Anchor to review goal and name what the review won't change.
    - Ground the review `model`, refining any inherited one:
      - Runtime execution model (single-threaded CLI, async loop, multi-threaded
        server, isolated worker) and threat model.
@@ -111,10 +112,11 @@ Gather intent grounding matching the resolved scope:
        order, ignored return values, missing required options.
      - **Data integrity**: `unvalidated` _untrusted_ index/size/key inputs,
        broken serialization contracts, realistic truncation risk.
-4. **VERIFY**—Run once, after the phase sweep completes—never per phase. Prove
-   each ledger finding and statically ground any emitted `guidance`, inherited
-   entries included, against code, project mandates, and the `model`, applying
-   the guide's severity and decision rules:
+4. **VERIFY**—Run after the `PHASE_COUNT` phase sweep completes—never per
+   phase, and never re-running the phase sweep. Prove each ledger finding and
+   statically ground any emitted `guidance`, inherited entries included, against
+   code, project mandates, and the `model`, applying the guide's severity and
+   decision rules:
    - Pass each finding through the evidence threshold—concrete, reachable,
      plausible trigger plus material impact, recorded as its `trigger`—and the
      guide's premise and observability confirmation rules.
@@ -132,15 +134,24 @@ Gather intent grounding matching the resolved scope:
      evidence and falsified or out-of-scope inherited entries—to
      `suppressed_findings`, citing the exact basis—never emit them in
      `findings`.
+   - When `findings` or `suppressed_findings` stay non-empty:
+     - Assemble the `code-review-report.yaml` draft per
+       `references/report-schema.json`: record `fingerprint`, `model`, and each
+       entry's `signature`, use `|` block scalars for multi-line values, and
+       omit `suppressed_findings` when empty.
+     - Audit the complete `code-review-report.yaml` draft per
+       `references/artifact-audit-guide.md` for gaps, drifts, ambiguities,
+       incoherency, duplications, inconsistencies, and contradictions; refine
+       the report draft in place to fix every finding before proceeding. Repeat
+       report-level refinement in place—never re-running the phase sweep—until
+       zero report-level defects remain.
 5. **PERSIST**—Skip only when both `findings` and `suppressed_findings` stay
    empty. Otherwise:
    - Re-run `scripts/fingerprint.sh` as in _GATE_. On output differing from the
      _GATE_ `fingerprint`—reviewed content changed mid-run—halt as `Failed`,
      naming the changed paths under `Findings`.
-   - Write `code-review-report.yaml` to the project root per
-     `references/report-schema.json`: record the `fingerprint`, the `model`, and
-     each entry's `signature`, use `|` block scalars for multi-line values, and
-     omit the `suppressed_findings` key when empty.
+   - Write the verified `code-review-report.yaml` draft once to the project root
+     per `references/report-schema.json`.
 6. **REPORT**—Sort findings by severity. Emit the result following the result
    directives and result template.
 
@@ -194,8 +205,11 @@ Gather intent grounding matching the resolved scope:
 - No large raw tool output—summarize diagnostics.
 - Don't change project source files or test-apply fixes during review—downstream
   fixers own implementation and runtime verification.
-- Run `VERIFY`, `PERSIST`, and `REPORT` once, after the phase sweep—never per
-  phase.
+- Execute the `PHASE_COUNT` phase sweep once per invocation—never repeating it
+  during report-level refinement—and never run `VERIFY`, `PERSIST`, or `REPORT`
+  per phase; confine post-sweep `VERIFY` loops to in-place refinement of the
+  assembled `code-review-report.yaml` draft until clean, then run `PERSIST` and
+  `REPORT` once.
 
 ## Verification
 
@@ -222,6 +236,10 @@ Gather intent grounding matching the resolved scope:
 - If findings or suppressed findings exist: `code-review-report.yaml` written,
   conforming to `references/report-schema.json`, with the grounded `model` and a
   `fingerprint` matching the PERSIST re-run of `scripts/fingerprint.sh`.
+- When `findings` or `suppressed_findings` stay non-empty, complete
+  `code-review-report.yaml` draft passes `references/artifact-audit-guide.md`
+  with zero gaps, drifts, ambiguities, incoherency, duplications,
+  inconsistencies, or contradictions.
 - Ledger seeded only from a report whose `fingerprint` matches the _GATE_ run of
   `scripts/fingerprint.sh`—any other report deleted.
 - Every inherited entry re-proven under the same evidence, premise,

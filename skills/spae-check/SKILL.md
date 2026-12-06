@@ -193,6 +193,10 @@ Read only what the check requires:
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for the verdict and the
    `FIX.md` draft:
+   - On a `Gap` verdict, audit the complete `FIX.md` draft per
+     `references/artifact-audit-guide.md` for gaps, drifts, ambiguities,
+     incoherency, duplications, inconsistencies, and contradictions; return to
+     `ACT` to fix every finding before proceeding.
    - For each failure: return to `ACT`, complete the evaluation, then re-enter
      `VERIFY`.
    - Exit only when every criterion passes.
@@ -248,8 +252,8 @@ Read only what the check requires:
   every task constraint, exclusion the task `Context` names, decision, and fact
   the agent needs and can't derive, including facts surfaced only while
   checking.
-- Consult `references/prose-protocol.md` and `references/outcome-guide.md`
-  before drafting `FIX.md`.
+- Consult `references/prose-protocol.md`, `references/outcome-guide.md`, and
+  `references/artifact-audit-guide.md` before drafting and auditing `FIX.md`.
 - **IMPORTANT:** Return the result to the caller.
 
 ## Constraints
@@ -365,6 +369,9 @@ Read only what the check requires:
     binding line, exclusion, `## Guidance`, or repository fact.
   - **Derivation test**: `## Context` holds no derivable fact beyond entry-point
     paths and task-bound exclusions.
+- On a `Gap` verdict, complete `FIX.md` draft passes
+  `references/artifact-audit-guide.md` with zero gaps, drifts, ambiguities,
+  incoherency, duplications, inconsistencies, or contradictions.
 - No `FIX.md` gap, `Expected`, `Evidence`, or `Guidance` presumes human
   execution, an attended or interactive terminal, or human presence.
 - `STATE.json` matches the `references/STATE.md` exit snapshot for the verdict

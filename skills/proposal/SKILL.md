@@ -37,7 +37,7 @@ argument-hint: "<task statement | path/to/proposal.md>"
 - Codebase sections the proposal touches.
 - `references/PROPOSAL.md`: section template.
 - `references/prose-protocol.md`, `references/outcome-guide.md`,
-  `references/verification-guide.md`.
+  `references/verification-guide.md`, `references/artifact-audit-guide.md`.
 
 ## Workflow
 
@@ -77,6 +77,9 @@ Select path by argument:
    - Refine with confirmed findings, resolving every open question per
      **Directives**.
 5. **VERIFY**—Loop over **Verification** criteria:
+   - Audit the complete proposal draft per `references/artifact-audit-guide.md`
+     for gaps, drifts, ambiguities, incoherency, duplications, inconsistencies,
+     and contradictions; return to `ACT` to fix every finding before proceeding.
    - For each failure: return to `ACT`, fix, then re-enter `VERIFY`.
    - Exit only when every criterion passes.
 6. **PERSIST**—Write the target, then re-read it to confirm the content:
@@ -88,8 +91,8 @@ Select path by argument:
 ## Directives
 
 - Optimize all operations for agent, token, and context efficiency.
-- Consult `references/prose-protocol.md` and `references/outcome-guide.md`
-  before drafting.
+- Consult `references/prose-protocol.md`, `references/outcome-guide.md`, and
+  `references/artifact-audit-guide.md` before drafting and auditing.
 - **Self-contained**: readers, often agents, use the proposal for varied
   purposes with no memory of this run or conversation, so keep it
   self-contained, explicit, and token-dense:
@@ -175,6 +178,9 @@ Select path by argument:
 
 - The target exists, follows `references/PROPOSAL.md` section order, and
   complies with `references/prose-protocol.md`.
+- Complete proposal draft passes `references/artifact-audit-guide.md` with zero
+  gaps, drifts, ambiguities, incoherency, duplications, inconsistencies, or
+  contradictions.
 - The target stays self-contained: no reference to conversation context, prior
   runs, or paths absent from the repository. Non-standard terms carry
   definitions.

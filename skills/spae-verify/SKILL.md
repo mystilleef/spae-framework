@@ -182,6 +182,10 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for the verdict and the
    `VERIFY.md` draft:
+   - On `Revision required`, audit the complete `VERIFY.md` draft per
+     `references/artifact-audit-guide.md` for gaps, drifts, ambiguities,
+     incoherency, duplications, inconsistencies, and contradictions; return to
+     `ACT` to fix every finding before proceeding.
    - For each failure: return to `ACT`, complete the evaluation, then re-enter
      `VERIFY`.
    - Exit only when every criterion passes.
@@ -234,8 +238,8 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
   - Omit a hard block's `Guidance` when read-only analysis can't ground a
     root-cause hint. Admit an `Avoid` hint naming a tempting workaround when
     helpful.
-- Consult `references/prose-protocol.md` and `references/outcome-guide.md`
-  before drafting `VERIFY.md`.
+- Consult `references/prose-protocol.md`, `references/outcome-guide.md`, and
+  `references/artifact-audit-guide.md` before drafting and auditing `VERIFY.md`.
 - **IMPORTANT:** Return the result to the caller.
 
 ## Constraints
@@ -333,6 +337,9 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
     block's `Evidence`, passes the premise test read-only (without applying or
     running fixes), and contradicts neither `Expected`, another hard block,
     exclusions, nor repository facts.
+- On `Revision required`, complete `VERIFY.md` draft passes
+  `references/artifact-audit-guide.md` with zero gaps, drifts, ambiguities,
+  incoherency, duplications, inconsistencies, or contradictions.
 - No `VERIFY.md` finding requests human execution, an attended or interactive
   terminal, or human presence.
 - `STATE.json` matches the `references/STATE.md` exit snapshot for the verdict,
