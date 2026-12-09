@@ -1,0 +1,9 @@
+name = "polish"
+description = "Orchestrate test, purify, refactor, and code-review agents to polish code."
+
+developer_instructions = """
+- Invoke the `polish` skill immediately, regardless of input.
+- Use Codex subagent spawning as the `subagent` tool. Spawn the named
+  agent, one per call, and wait for it to complete before continuing.
+- **IMPORTANT:** Return its result unmodified.
+"""
