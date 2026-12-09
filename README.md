@@ -222,9 +222,11 @@ cycling `build`, `check`, and `fix` per task until the phase advances to
 | `purity`    | `/run purity`    | Spawn purify agents to optimize code         |
 | `structure` | `/run structure` | Spawn refactor agents for structure          |
 | `review`    | `/run review`    | Spawn code-review agents until no new issues |
+| `polish`    | `/run polish`    | Run test, purify, refactor, and code-review  |
 
-The `coverage`, `clean`, `purity`, `structure`, and `review` agents execute
-phases of their subagents repeatedly until they achieve the desired outcome.
+The `coverage`, `clean`, `purity`, `structure`, `review`, and `polish` agents
+execute phases of their subagents repeatedly until they achieve the desired
+outcome.
 
 ---
 
@@ -242,9 +244,10 @@ implementation. Follow the order below.
 | 5     | `/run commit`      | Stage and commit implementation  |
 
 **Tested on `Pi` and `Agy` only.** `/run coverage`, `/run clean`, `/run purity`,
-`/run structure`, and `/run review` operate as orchestration agents.
-`/run clean` replaces steps 2–3 by running `purify` then `refactor`
-automatically, and `/run review` runs `code-review` passes until no new issues.
+`/run structure`, `/run review`, and `/run polish` operate as orchestration
+agents. `/run clean` replaces steps 2–3 by running `purify` then `refactor`
+automatically, `/run review` runs `code-review` passes until no new issues, and
+`/run polish` replaces steps 1–4 in sequence.
 
 ---
 

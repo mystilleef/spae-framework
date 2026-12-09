@@ -59,16 +59,17 @@ Requires `Claude Code` with subagent support.
 These agents require nested subagent support. Orchestration on `Claude Code`
 remains untested.
 
-| Agent         | Purpose                                               |
-| ------------- | ----------------------------------------------------- |
-| `orchestrate` | Run all `SPAE` phases autonomously from current state |
-| `prepare`     | Run preparatory phases only—run spec, plan, inspect   |
-| `spawn`       | Run build phase—cycles build, check, and fix per task |
-| `coverage`    | Spawn test agents to address code coverage gaps       |
-| `clean`       | Run `purify` then `refactor` agents sequentially      |
-| `purity`      | Spawn `purify` agents to optimize and simplify code   |
-| `structure`   | Spawn `refactor` agents to improve code structure     |
-| `review`      | Spawn `code-review` agents until no new issues        |
+| Agent         | Purpose                                                          |
+| ------------- | ---------------------------------------------------------------- |
+| `orchestrate` | Run all `SPAE` phases autonomously from current state            |
+| `prepare`     | Run preparatory phases only—run spec, plan, inspect              |
+| `spawn`       | Run build phase—cycles build, check, and fix per task            |
+| `coverage`    | Spawn test agents to address code coverage gaps                  |
+| `clean`       | Run `purify` then `refactor` agents sequentially                 |
+| `purity`      | Spawn `purify` agents to optimize and simplify code              |
+| `structure`   | Spawn `refactor` agents to improve code structure                |
+| `review`      | Spawn `code-review` agents until no new issues                   |
+| `polish`      | Run `test`, `purify`, `refactor`, and `code-review` sequentially |
 
 ## Proposal skill
 
