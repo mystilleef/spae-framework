@@ -97,7 +97,6 @@ command, so `/run` ships as a skill.
   edit, or subagent tools.
 - `Agy` rejects a `tools` entry it doesn't recognize, so use exact tool names.
 - `grep_search` and `find_by_name` skip git-ignored paths such as `.spae/`.
-- Phase agents fall back to `view_file`, `list_dir`, and `run_command`.
 - Run any agent as the main agent with `agy --agent <name>`.
 - Orchestration relies on nested subagents. Testing covered `Agy`. `Pi` remains
   the recommended harness.
