@@ -2,5 +2,5 @@
 description: Aggressively optimize code.
 ---
 
-- Invoke the `purify` skill immediately, regardless of input.
+- Invoke the `purify` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

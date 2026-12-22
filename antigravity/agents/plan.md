@@ -13,5 +13,5 @@ tools:
   - list_dir
 ---
 
-- Invoke the `spae-plan` skill immediately, regardless of input.
+- Invoke the `spae-plan` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

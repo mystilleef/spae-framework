@@ -2,7 +2,7 @@ name = "prepare"
 description = "Orchestrates SPAE agents to generate a plan."
 
 developer_instructions = """
-- Invoke the `spae-prepare` skill immediately, regardless of input.
+- Invoke the `spae-prepare` skill _instantly_, regardless of input.
 - Use Codex subagent spawning as the `subagent` tool. Spawn the named
   agent, one per call, and wait for it to complete before continuing.
 - **IMPORTANT:** Return its result unmodified.

@@ -2,7 +2,7 @@ name = "structure"
 description = "Orchestrate refactor agents to improve code structure."
 
 developer_instructions = """
-- Invoke the `structure` skill immediately, regardless of input.
+- Invoke the `structure` skill _instantly_, regardless of input.
 - Use Codex subagent spawning as the `subagent` tool. Spawn the named
   agent, one per call, and wait for it to complete before continuing.
 - **IMPORTANT:** Return its result unmodified.

@@ -13,5 +13,5 @@ tools:
   - list_dir
 ---
 
-- Invoke the `test` skill immediately, regardless of input.
+- Invoke the `test` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

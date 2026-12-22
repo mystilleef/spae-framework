@@ -2,7 +2,7 @@ name = "clean"
 description = "Orchestrate agents to clean smelling code"
 
 developer_instructions = """
-- Invoke the `clean` skill immediately, regardless of input.
+- Invoke the `clean` skill _instantly_, regardless of input.
 - Use Codex subagent spawning as the `subagent` tool. Spawn the named
   agent, one per call, and wait for it to complete before continuing.
 - **IMPORTANT:** Return its result unmodified.

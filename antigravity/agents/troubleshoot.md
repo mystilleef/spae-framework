@@ -15,5 +15,5 @@ tools:
   - read_url_content
 ---
 
-- Invoke the `troubleshoot` skill immediately, regardless of input.
+- Invoke the `troubleshoot` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

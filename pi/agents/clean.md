@@ -4,5 +4,5 @@ name: clean
 description: Orchestrate agents to clean smelling code
 ---
 
-- Invoke the `clean` skill immediately, regardless of input.
+- Invoke the `clean` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

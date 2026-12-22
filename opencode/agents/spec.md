@@ -2,5 +2,5 @@
 description: Gather context to write an SPAE spec file.
 ---
 
-- Invoke the `spae-spec` skill immediately, regardless of input.
+- Invoke the `spae-spec` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

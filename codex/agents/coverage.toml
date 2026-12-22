@@ -2,7 +2,7 @@ name = "coverage"
 description = "Orchestrate test agents to fix gaps in code coverage."
 
 developer_instructions = """
-- Invoke the `coverage` skill immediately, regardless of input.
+- Invoke the `coverage` skill _instantly_, regardless of input.
 - Use Codex subagent spawning as the `subagent` tool. Spawn the named
   agent, one per call, and wait for it to complete before continuing.
 - **IMPORTANT:** Return its result unmodified.

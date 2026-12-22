@@ -13,5 +13,5 @@ tools:
   - list_dir
 ---
 
-- Invoke the `spae-build` skill immediately, regardless of input.
+- Invoke the `spae-build` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

@@ -4,5 +4,5 @@ name: purity
 description: Orchestrate purify agents to optimize and simplify code.
 ---
 
-- Invoke the `purity` skill immediately, regardless of input.
+- Invoke the `purity` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.

@@ -4,5 +4,5 @@ name: structure
 description: Orchestrate refactor agents to improve code structure.
 ---
 
-- Invoke the `structure` skill immediately, regardless of input.
+- Invoke the `structure` skill _instantly_, regardless of input.
 - **IMPORTANT:** Return its result unmodified.
