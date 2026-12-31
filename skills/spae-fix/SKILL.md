@@ -16,36 +16,46 @@ argument-hint: ""
 
 ## Goal
 
-- Close exactly the `FIX.md` `## Gaps` items for the active task by correcting
-  each gap's root cause with the smallest change, proving each behavior gap
-  closed through a test.
+- Close _exactly_ the `FIX.md` `## Gaps` items for the active task by correcting
+  each gap's root cause at its owning mechanism with the smallest holistic
+  change, proving each behavior gap closed through tests meeting
+  `references/verification-guide.md` **Realistic tests**.
 - Advance the `workstream` to `phase: check`.
 
 ## Input
 
-Read only what the `## Gaps` items require:
+Read solely what the `## Gaps` items require:
 
 - `.spae/current/STATE.json`, with field reference, directives, and snapshots in
   `references/STATE.md`.
-- `.spae/current/PLAN.md`: task headers only (at `GATE`, for `STATE.json`
-  `tasks` parity).
-- `.spae/current/FIX.md`, carrying all task context: the task ID and title in
-  its heading, `## Intent`, `## Scope`, an optional `## Context`, `## Gaps`
-  items with `File`, `Expected`, `Actual`, `Evidence`, and optional `Guidance`,
-  plus an optional `## Guidance`—both advisory.
+- `.spae/current/PLAN.md`: its task headers (`### T-NNN: [Task title]`) alone,
+  read at `GATE` for `STATE.json` `tasks` parity.
+- `.spae/current/FIX.md`, carrying all task context, with field meanings in
+  `references/FIX.md`.
 - Repository source, tests, docs, and configuration along each gap's causal
   chain.
+- Project-root testing guides (`TESTING*.md`) covering the files under test,
+  when present: `TESTING.md` covers the main language, `TESTING-<LANG>.md` the
+  named one (`TESTING-LUA.md` for `*.lua`).
 
 ## Testing
 
-See `references/testing-guide.md` for test structure, isolation, mocking,
-assertion, and performance standards, and for selecting project testing guides
-(`TESTING*.md` at the project root). Project guides override it on conflict.
+- **Test rule**: `references/verification-guide.md` **Realistic tests**, with
+  each gap's `Expected` result as a binding outcome.
+- **Realistic input**: per `references/outcome-guide.md` **Realistic input**,
+  with the active task—its `FIX.md` `## Intent` and `## Scope`—as the
+  originating request.
+- **Apparatus**: a test helper, harness, normalizer, or fixture this run adds or
+  changes without the task targeting it earns tests solely for the distinctions
+  product tests rely on, never for its internals (**Realistic tests**
+  **Apparatus as evidence**).
+- **Standards**: `references/testing-guide.md`, which sets each test's level
+  (**Scope**), plus the project testing guides it selects.
 
 ## Cleanup
 
-See `references/cleanup-guide.md` for the Self-cleanup checklist and diff-only
-audit scope.
+See `references/cleanup-guide.md` for the Self-cleanup checklist and the audit's
+diff scope.
 
 ## Workflow
 
@@ -62,45 +72,62 @@ audit scope.
      content, parses cleanly, and targets `cursor.active_task_id`.
    - Halt on any **Halt conditions** entry.
 2. **ORIENT**—State goal in one sentence:
-   - `FIX.md` stays unmodified until `PERSIST` deletes it, and the task diff
-     stays within the root-cause corrections the `## Gaps` items require, inside
+   - `FIX.md` stays unmodified until `PERSIST` deletes it, and this run's edits
+     stay within the root-cause corrections the `## Gaps` items require, inside
      the task `## Scope`.
    - Read `FIX.md` in full.
-   - Capture the pre-task baseline per `references/cleanup-guide.md`.
+   - Capture the **fix-start state**—the working tree before this run's first
+     edit—as the pre-task baseline per `references/cleanup-guide.md`.
 3. **PLAN**—Declare the remediation path:
-   - Read `references/testing-guide.md`, each project testing guide covering the
-     files under test, `references/verification-guide.md`,
-     `references/outcome-guide.md`, and `references/shell-command-guide.md`.
+   - Read `references/verification-guide.md`, `references/outcome-guide.md`,
+     `references/holistic-change-guide.md`, `references/shell-command-guide.md`,
+     and `references/testing-guide.md` plus the project testing guides it
+     selects.
    - Trace each `## Gaps` item from its `Actual` and `Evidence` to its root
-     cause—the earliest defect in its causal chain. Its `File` locates the gap,
-     never the proven cause. Scale tracing to the gap: a leftover artifact or
-     prose gap needs none.
+     cause—the earliest defect in its causal chain—and its **owning mechanism**
+     (the single source of truth for the concern, per
+     `references/holistic-change-guide.md`). Its `File` locates the gap, never
+     the proven cause. Scale tracing to the gap: a leftover artifact or prose
+     gap needs none.
    - Group gaps sharing one root cause, then map each root cause to the smallest
-     edit correcting it at its site. For a behavior gap, map the test surface:
-     expected behavior, failure modes, and edge cases.
+     holistic edit correcting it at its owning mechanism within `## Scope`—
+     covering sibling sites in the task diff, preferring amending or
+     generalizing existing code over layering parallel branches (**Amend over
+     add**), and clearing all six `references/holistic-change-guide.md`
+     `## Tests` with zero **Patchwork smells**. For a behavior gap, map the test
+     surface **Realistic tests** **Exhaustive** demands for its `Expected`
+     result.
    - Weigh the advisory `Guidance`—per gap and in `## Guidance`—by fit to each
-     gap's `Expected` and root cause, never following it blindly: accept,
-     partially accept, or ignore it. Gap lines and the repository win on
-     conflict.
+     gap's `Expected` and root cause, per `references/outcome-guide.md`
+     **Advisory** and **Subordinate**.
    - Halt on any **Halt conditions** entry.
 4. **ACT**—Per root cause, repeat until it stands corrected and re-checking each
    affected gap's `Evidence` shows its `Expected` result:
-   - Behavior gap—runtime behavior misses `Expected`: the smallest code
-     correcting its root cause and tests covering its test surface, including an
-     existing or new test that fails on the pre-task state.
-   - Any other gap—a leftover artifact, diff bloat, a defective test, a
-     static-check failure, a recorded measurement, or prose: the smallest edit
-     closing it per `references/verification-guide.md` (run any measurement
-     harness in scratch, leave none outside the project's own checks, and prove
-     recordings and prose by reading).
+   - Behavior gap—runtime behavior misses `Expected`: the smallest holistic code
+     correcting its root cause at the owning mechanism per
+     `references/holistic-change-guide.md` (covering sibling sites in the task
+     diff with zero **Patchwork smells**), plus tests covering its test surface.
+     One of them—an existing test when one fits, extended as needed, else a new
+     one—drives the realistic trigger its `Evidence` names, fails on the
+     fix-start state, and passes after.
+   - Test gap—a `Verification guide` breach, closed per **Realistic tests**:
+     - **Proof required** on an unproven behavioral outcome: a test failing when
+       the outcome breaks.
+     - **Remedy** on a test breaking the test rule, even a passing one.
+   - Any other gap—an integrity violation, a leftover artifact, diff bloat, a
+     static-check failure, a recorded measurement, or prose: the smallest
+     holistic edit closing it (at its root cause and owning mechanism for
+     integrity violations and static-check failures), with prose proven per
+     `references/verification-guide.md` **Prose by reading** and measurements
+     run, recorded, and proven per **Recorded measurements**.
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for the `## Gaps` items:
    - Audit task edits against the pre-task baseline using the Self-cleanup
      checklist in `references/cleanup-guide.md`, removing every self-introduced
      artifact before proceeding.
    - For each failure: return to `ACT`, fix, then re-enter `VERIFY`.
-   - Exit only when every criterion passes.
-   - Halt only on a **Halt conditions** entry.
+   - Exit once every criterion passes.
+   - Halt on a **Halt conditions** entry alone.
 6. **PERSIST**—Write in order:
    - Write `STATE.json` per `references/STATE.md` exit snapshot.
    - Re-read `STATE.json`. On a mismatch against **Verification** state
@@ -116,21 +143,21 @@ audit scope.
 ## Directives
 
 - Optimize all operations for agent, token, and context efficiency.
-- Align with existing codebase patterns and avoid speculative design.
-- Derive each test from its gap's `Expected` result, never from the
-  implementation's output.
+- Align with existing codebase patterns, avoid speculative design, and shape
+  every root-cause edit per `references/holistic-change-guide.md` (preferring
+  **Owner over compensation**, **Amend over add**, and **Class over instance**
+  within `## Scope`).
 - Treat a failing test or check as ordinary fix work and drive it green by
   correcting its cause.
 - When closing a gap invalidates an existing test, update that test to the new
   contract.
 - Re-check `Evidence` and run project checks per
-  `references/verification-guide.md`—never discover, install, or calibrate
-  tooling ad hoc.
+  `references/verification-guide.md` **Feasibility before execution**.
 - **IMPORTANT:** Return the result to the caller.
 
 ## Constraints
 
-- **Write scope**: edit only the source, tests, docs, and configuration the
+- **Write scope**: edit solely the source, tests, docs, and configuration the
   `## Gaps` items' root-cause corrections require, plus
   `.spae/current/STATE.json` and the `.spae/current/FIX.md` deletion, both at
   `PERSIST`. Forbid all other writes. Write incidental run outputs—logs,
@@ -139,7 +166,7 @@ audit scope.
   command run for evidence, such as formatter rewrites, never count as this
   phase's writes. Never run a command for its write effect outside this scope.
   Never delete pre-existing uncommitted files.
-- **Phase boundary**: remediate exactly one task and hand off work to `/check`,
+- **Phase boundary**: remediate a single task and hand off work to `/check`,
   never marking a task `"done"` or moving the cursor.
 - **Version control and release**: never execute git mutations (staging,
   commits, branches, tags, pushes) or release operations. Never stage or commit
@@ -169,17 +196,17 @@ audit scope.
       lack of an observable discriminator—or one contradicting `## Intent`,
       `## Context`, or another gap.
     - An open `Expected` result—failing the `references/outcome-guide.md`
-      closure test, implicit domains included—whose closure needs handling for
-      members no named **Default outcome** covers. Never model those members ad
-      hoc; name the gap, its open dimension, and the reached member under
-      `Findings`.
+      closure test, implicit domains included—whose unnamed members realistic
+      input reaches with an outcome no named **Default outcome** covers. Never
+      model those members ad hoc. Name the gap, its open dimension, and the
+      reached member under `Findings`.
     - A root cause outside the task `## Scope` or in an area `## Context`
       excludes.
     - A broken external dependency, an `Evidence` command or project check that
       can't run, or a need for human presence.
 - **Scope control**: close each `## Gaps` item as written, at its root cause,
   and change nothing else. A root-cause correction covers every site where the
-  task diff repeats its defect, and may reach beyond the gap's `File` only
+  task diff repeats its defect, and may reach beyond the gap's `File` _only_
   within the task `## Scope`, never into an area `## Context` excludes.
   `## Intent`, `## Context`, and `Guidance` shape design, never widen scope. No
   incidental refactoring, cleanup, formatting, or dependency churn.
@@ -189,9 +216,10 @@ audit scope.
     `eslint-disable`, `@SuppressWarnings`, `# type: ignore`.
   - Never weaken type contracts to silence errors—for example, `as any`, `!`
     non-null assertions, or broadened union types.
-  - Never edit build or tool configuration as a workaround—change it only when a
-    `## Gaps` item requires it.
-  - Never weaken, skip, delete, or game a test to force a pass.
+  - Never edit build or tool configuration as a workaround—change it _only_ when
+    a `## Gaps` item requires it.
+  - Never weaken, skip, delete, or game a test to force a pass. A **Realistic
+    tests** **Remedy** never counts as weakening or deletion.
   - Never mask an upstream fault at its symptom site—for example, a guard,
     retry, timeout, catch-all, or special case keyed to the `Evidence` input. A
     **Default outcome** a binding line names never counts as masking.
@@ -199,13 +227,18 @@ audit scope.
 ## Verification
 
 - Re-checking each `## Gaps` item's `Evidence` shows its `Expected` result.
-- Every behavior gap carries passing tests covering its test surface, including
-  one that fails on the pre-task state.
+- This run's tests meet **Realistic tests**: every behavior gap carries passing
+  tests covering its test surface, one of them failing on the fix-start state,
+  and every `Verification guide` gap closes per **Proof required** or
+  **Remedy**.
 - Relevant project tests pass with no new failures.
-- Every added or updated test fails when the behavior it covers breaks and
-  passes the CI parity rules in `references/testing-guide.md`.
+- Every added or updated test passes `references/testing-guide.md` **CI
+  parity**, with matching project-root `TESTING*.md` rules overriding on
+  conflict when present.
 - No self-introduced artifact remains per `references/cleanup-guide.md`.
-- The task diff breaks no **Scope control** or **Integrity** rule.
+- This run's edits clear `references/holistic-change-guide.md` `## Tests` with
+  zero **Patchwork smells** and break no **Scope control** or **Integrity**
+  rule.
 - `STATE.json` specifies `phase: "check"`, `status: "active"`,
   `tasks[active_task_id]: "in_progress"`, and the entry cursor (with zero
   phantom `tasks` keys), confirmed by fresh read.
@@ -222,10 +255,10 @@ audit scope.
 - Use lists and sub-lists for long sentences and dense paragraphs.
 - **Result contract**: orchestrating agents parse `Result`, so a missing,
   altered, or inconsistent result breaks orchestration.
-- End every run—completion, short-circuit, early stop, or halt—with the result
+- End every run—completion, short-circuit, mid-run stop, or halt—with the result
   template as the final message, never on progress narration.
-- Set `Result` to exactly one template literal, verbatim. Report an early stop
-  or halt lacking its own literal as `Failed`, with the reason under `Findings`.
+- Set `Result` to a single template literal, verbatim. Report a mid-run stop or
+  halt lacking its own literal as `Failed`, with the reason under `Findings`.
 - Emit the result template as live markdown—never in a code fence.
 - Output nothing outside the template.
 - Source every `SPAE Status` value from confirmed re-read, never from working

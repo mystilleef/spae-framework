@@ -11,8 +11,9 @@ argument-hint: "[optional: file path, module, or focus area]"
 
 ## When to use
 
-- **Rule of Three**: third instance triggers extraction. Exception:
-  security and validation logic warrants unification at 2+.
+- **Rule of Three**: third instance triggers extraction. Exception: two
+  copies that must always change together, such as security or validation
+  logic, warrant unification.
 - **Adding features**: restructure to accommodate the change first.
 - **Fixing bugs**: clarify structure to expose the error.
 - **Code review**: improve unfamiliar code incrementally.

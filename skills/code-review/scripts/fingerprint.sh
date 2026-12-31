@@ -9,7 +9,7 @@
 # Outside one, hash every file under the existing paths ARGUMENT names.
 set -eu
 
-REPORT=code-review-report.yaml
+REPORT=code-review-report.md
 SCRIPT_NAME=${0##*/}
 STATE=
 

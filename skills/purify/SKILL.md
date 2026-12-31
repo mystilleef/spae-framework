@@ -140,8 +140,9 @@ diff-only audit scope.
 - Replace cleverness with direct code.
 - Keep public interfaces stable unless the user requested an interface
   cleanup.
-- Treat comments as debt unless they explain intent, invariants, or
-  external constraints.
+- Treat comments as debt. Remove stale or unneeded ones, and add none
+  without explicit instructions, except for caveats, gotchas,
+  exceptional events, or situations that may confuse agents.
 - Remove dependencies, files, and configuration only after confirming
   nothing uses them.
 - Optimize measurable or visible waste, avoiding speculative tuning.

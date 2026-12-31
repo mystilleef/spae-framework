@@ -17,23 +17,30 @@ argument-hint: ""
 
 ## Goal
 
-- Judge the implemented `workstream` against every `SPEC.md` `R-NNN` as the
-  final arbiter, review `workstream` changes for reachable, material harm and
-  integrity violations, and record every hard block in `VERIFY.md` grounded in
-  its root cause.
+- Judge the implemented `workstream` on its **Verdict basis** as the final
+  arbiter—every `R-NNN` as written, regressions from the baseline and admitted
+  implementation defects across the **Review surface**, and integrity—and record
+  every hard block in `VERIFY.md` grounded in its root cause.
 - On `Pass`, complete the `workstream` (`phase: done`). On `Revision required`,
   route it to `phase: spec`.
 
 ## Input
 
-Read only what the verdict requires:
+Read solely what the verdict requires:
 
 - `.spae/current/STATE.json`, with field reference, directives, and snapshots in
   `references/STATE.md`.
-- `.spae/current/SPEC.md`.
-- `.spae/current/PLAN.md`: task IDs and `Scope` fields.
-- Repository source, tests, docs, configuration, and logs the `workstream`
-  changed, for analysis.
+- `.spae/current/SPEC.md`, with structure and section status in
+  `references/SPEC.md`.
+- `.spae/current/PLAN.md`: task IDs, plus task `Scope`s when `SPEC.md`
+  `## Origin` `Baseline` reads `none`, with field meanings in
+  `references/PLAN.md`.
+- The **Review surface**, plus surrounding and baseline source, tests, docs,
+  configuration, and logs, for analysis.
+- Project-root testing guides (`TESTING*.md`) covering the files under test,
+  when present, for test commands, prerequisites, and grounding `Guidance`:
+  `TESTING.md` covers the main language, `TESTING-<LANG>.md` the named one
+  (`TESTING-LUA.md` for `*.lua`).
 
 Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
 
@@ -42,82 +49,76 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
 1. **GATE**—Make no writes:
    - Parse `.spae/current/STATE.json` and self-heal omitted metadata: `version`
      (`"1.0"`), `workstream` (target directory name), `status` (`"active"`).
-     Halt on explicit `status` outside `"active"`. `PERSIST` writes the healed
-     fields.
-   - Confirm `.spae/current/SPEC.md` and `.spae/current/PLAN.md` exist, hold
-     content, parse cleanly (at least one `R-NNN` and one `T-NNN`), and every
-     `PLAN.md` task reads `"done"` in `tasks` with zero phantom keys.
-   - Halt on any **Halt conditions** entry.
+     `PERSIST` writes the healed fields.
+   - Check `SPEC.md`, `PLAN.md`, and `tasks` against **Halt conditions**,
+     halting on any entry.
 2. **ORIENT**—State goal in one sentence:
    - `SPEC.md` and `PLAN.md` stay unmodified, no direct edit reaches source or
      tests, and no write precedes `PERSIST`.
-   - Read `SPEC.md` in full, capturing every `R-NNN` into a coverage checklist.
-   - Read `PLAN.md` task `Scope` fields to bound `workstream` changes.
+   - Read `SPEC.md` in full, capturing every `R-NNN` present into a coverage
+     checklist: a retired ID leaves a gap.
+   - Read `PLAN.md` per **Input**.
 3. **PLAN**—Declare the evidence and review map:
-   - Read `references/verification-guide.md` and
-     `references/shell-command-guide.md`.
-   - Ground the review `model` from repository context:
-     - Runtime execution model (for example, single-threaded CLI vs concurrent
-       server).
-     - Trust boundaries: sources the user, project, or plugin controls (source
-       tree, install paths, local configs) carry realistic values, never
-       adversarial or contrived ones.
+   - Read `references/outcome-guide.md`, `references/defect-judgment-guide.md`,
+     `references/defect-categories-guide.md`,
+     `references/holistic-change-guide.md`, `references/verification-guide.md`,
+     and `references/shell-command-guide.md`, plus each project-root
+     `TESTING*.md` covering the files under test when present.
+   - Ground the review `model` per `references/defect-judgment-guide.md` **Model
+     grounding**.
    - Map each `R-NNN` to the evidence that proves it: a `Testing strategy`
      command, a project check, durable docs, or source.
-   - Declare the `workstream` change review surface across `PLAN.md` task
-     `Scope`s: tracked diffs and scoped _untracked_ files (read-only),
-     `workstream`-caused harm, integrity violations, and backward causal-chain
-     tracing for any discovered failure.
+   - Declare the **Review surface** and its review: the single-pass
+     eight-category defect scan per `references/defect-categories-guide.md`,
+     harm (baseline regressions and admitted implementation defects), integrity
+     violations, and backward causal-chain tracing to the owning mechanism for
+     any discovered failure.
    - Halt on any **Halt conditions** entry.
 4. **ACT**—Gather evidence, trace root causes, and label findings:
-   - Run the project checks and every `SPEC.md` `Testing strategy` command.
-   - Inspect `workstream` changes across `PLAN.md` task `Scope`s using scoped,
-     read-only tracked diffs (`git --no-pager diff --no-ext-diff -- <paths>`)
-     and _untracked_-file discovery
-     (`git --no-pager ls-files --others --exclude-standard -- <paths>`), reading
-     surrounding source for harm, integrity, and causal-chain review while
-     ignoring pre-existing uncommitted files outside `workstream` scope.
-   - Judge each `R-NNN` against command output, `workstream` changes, and
-     source, and review changed code for harm and integrity violations.
+   - Run the project checks and every `SPEC.md` `Testing strategy` command,
+     honoring project-root `TESTING*.md` prerequisites when present.
+   - Inspect the **Review surface** _read-only_, reading surrounding and
+     baseline source for harm, integrity, and causal-chain review, and scan it
+     in one structured pass across all eight
+     `references/defect-categories-guide.md` categories (`Correctness`,
+     `Null and type safety`, `Concurrency`, `Security`, `Resource management`,
+     `Error handling`, `API misuse`, `Data integrity`), applying its **Category
+     decision rules** and **Shared exclusions**.
+   - Judge each `R-NNN` against command output, the **Review surface**, and
+     source.
    - Trace each non-trivial failure (`requirement miss`, `harm`, `integrity`,
-     `check failure`) backward, read-only, to the earliest defect in its causal
-     chain—skipping tracing for pure prose or recording gaps—and scan
-     `workstream` changes for sibling sites repeating that defect:
-     - Collapse sibling `harm` or `integrity` sites sharing one root cause into
-       one `Hard block` anchored at the earliest causal site (using `multiple:`
-       when sibling sites or both a workaround site and its masked upstream
-       defect require edits). Cross-reference shared root causes across distinct
-       hard blocks so `Guidance` stays coherent.
-   - Label each finding with exactly one tag:
-     - **Hard block**—drives `Revision required`. Cite reproducible evidence on
-       realistic input—per `references/outcome-guide.md` **Realistic input**,
-       with `SPEC.md` as its source, within the `model`—where behavior applies.
-       Exclude crafted paths or layouts absent from the project, adversarial
-       host bypasses (for example, forging internal state to spoof provenance or
-       suppressing host events outside named cases), and stylistic preferences:
-       - Missing or incorrect required behavior on realistic input, failing
-         every reading the `R-NNN` text admits within `Goal`, with effect
-         outside the residual risks `SPEC.md` `Out of scope` names.
-       - Harm the `workstream` changes cause, passing every admission gate:
-         - **Reachable trigger**: concrete realistic input or state traceable
-           from a real caller or public entry point within the `model`, never a
-           hypothetical caller on an internal helper or an unconfirmed premise.
-         - **Material harm**: cite the broken contract, invariant, or regression
-           with user-observable effect outside the residual risks `SPEC.md`
-           `Out of scope` names:
-           - A crash, or wrong or corrupted output.
-           - A regression.
-           - A broken contract with material effect—one the code, tests, docs,
-             or `SPEC.md` already state, never one inferred anew.
-         - **Practical, proportional root-cause closure**: confirm read-only
-           from repository and manifest evidence (never applying or running
-           fixes) that a minimal root-cause closure—never an integrity
-           workaround below—exists within stated scope, declared tooling and
-           dependencies, public contracts, and confirmed observable boundaries,
-           without architectural redesign or disproportionate `KISS`/`YAGNI`
-           machinery relative to likelihood and impact.
-       - An **Integrity violation** the `workstream` changes introduce, even
-         when checks pass:
+     `check failure`) _read-only_ per `references/defect-judgment-guide.md`
+     **Causal tracing and sibling collapse** and
+     `references/holistic-change-guide.md` **Cause over site** and **Owner over
+     compensation** to the earliest causal defect and its **owning mechanism**
+     (the single source of truth for the concern), collapsing sibling `harm` or
+     `integrity` sites sharing one root cause into one `Hard block` at the
+     earliest causal site, using `multiple:` when sibling sites, or a workaround
+     site and its masked upstream defect, require edits.
+   - Label each finding with a single tag:
+     - **Hard block**—drives `Revision required`. Rest it on the **Verdict
+       basis**, cite reproducible evidence on **Realistic input** passing
+       `references/defect-judgment-guide.md` **Reachable, plausible trigger**
+       within the `model` where behavior applies, excluding stylistic
+       preferences, and assign the `Kind` its entry names:
+       - `requirement miss`: an `R-NNN` evidence fails to show met:
+         - Missing or incorrect required behavior on realistic input, failing
+           every reading the `R-NNN` text admits within `Goal`, with effect
+           outside the residual risks `SPEC.md` `Out of scope` names.
+         - A behavioral `R-NNN` failing `references/verification-guide.md`
+           **Proof required**: no test fails when it breaks, an **Apparatus**
+           flaw masking the break included.
+       - `harm`: **Reachable, material harm** the **Review surface**
+         causes—either a regression from baseline behavior or an implementation
+         defect surfaced across `references/defect-categories-guide.md`
+         categories in newly added or modified `workstream` code (a broken
+         invariant causing user-observable crash, wrong output, corrupted
+         output, data loss, or security exposure within the grounded `model`)—
+         admitted as blocking per `references/defect-judgment-guide.md` **Host
+         verdict mapping**, with effect outside `SPEC.md` `Out of scope`
+         residual risks.
+       - `integrity`: a violation the **Review surface** introduces, even when
+         checks pass:
          - Compiler or linter diagnostic suppressions (for example,
            `@ts-ignore`, `eslint-disable`, `@SuppressWarnings`,
            `# type: ignore`).
@@ -126,70 +127,76 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
          - Build or tool configuration edits acting as workarounds absent an
            `R-NNN` requirement.
          - Weakened, skipped, deleted, or implementation-derived tests forcing a
-           pass absent a legitimate contract change.
+           pass absent a legitimate contract change or a
+           `references/verification-guide.md` **Realistic tests** replacement or
+           removal.
          - Symptom-site masking: a guard, retry, timeout, catch-all, or special
            case keyed to a test or `Testing strategy` input hiding an upstream
-           fault in `workstream` changes—never a **Default outcome** a binding
+           fault in the **Review surface**—never a **Default outcome** a binding
            line names.
-       - A project-check failure the `workstream` causes.
-       - A measured `R-NNN` lacking a complete recording per
+       - `check failure`: a project-check failure the **Review surface** causes.
+         A failing workstream-written test breaking
+         `references/verification-guide.md` **Realistic tests** takes its
+         **Remedy**, headed by the `R-NNN` it proves, rather than hardened
+         production code or harnesses.
+       - `measurement miss`: a measured `R-NNN` lacking a complete recording per
          `references/verification-guide.md` **Recorded measurements** when its
          worst case misses the requirement.
-       - A spec defect: an `R-NNN` failing the `references/outcome-guide.md`
-         premise or observability test, failing its closure test with harm or a
-         miss on realistic input among unnamed members no named **Default
-         outcome** covers, or lacking available automated evidence—such as one
-         needing a human step or tooling the repository never declares.
-     - **Soft finding**—never a verdict input:
-       - Absent test coverage of explicit required behavior.
-       - Speculative abstraction, defensive bloat, or complexity no `R-NNN`
-         grounds, cited from `workstream` changes—never a theoretical risk or
-         stylistic preference. Code preventing a reachable, material defect on
-         realistic input within the `model` counts as grounded—only when
-         correcting its cause, never when masking an upstream fault at a symptom
-         site.
-     - **Observation**—never a verdict input, even when reproduced:
-       - Thin edge-case coverage.
-       - A coverage extension: handling missing for a member outside an
-         `R-NNN`'s named members—host states an implicit domain leaves unnamed
-         included—while every named member works and the changes cause no harm.
-       - Harm or an `R-NNN` miss surfacing only under contrived input, crafted
-         paths or layouts absent from the project, hypothetical callers on
-         internal helpers, threats outside the `model`, or adversarial host
-         bypasses.
-       - An ambiguous `R-NNN`, or a minor deviation outside `SPEC.md` scope.
-       - An _unrequested_ guardrail, theoretical risk, unconfirmed hypothesis,
-         ambiguous intent lacking a confirmed defect or integrity violation, or
-         `Out of scope` residual risk.
-       - Non-`R-NNN` harm whose root-cause closure requires:
-         - Out-of-scope edits, an architectural redesign, or breaking a public
-           contract.
-         - An unobservable host discriminator, private internals, or unavailable
-           tooling or dependencies.
-         - Disproportionate `KISS`/`YAGNI` machinery (state, timers, protocols,
-           infrastructure, defensive complexity) relative to likelihood and
-           impact—including rare, fallback-only, or low-impact paths—or an
-           integrity workaround as its only in-scope closure.
-       - A check failure the `workstream` doesn't cause.
+       - `spec defect`, citing source, `SPEC.md` `## Origin`, or the outputs
+         **Realized residuals** names—plus, when its remedy narrows or retires a
+         clause, each **Review surface** file whose code or tests serve solely
+         that clause, as a sibling site:
+         - An `R-NNN` failing the `references/outcome-guide.md` premise or
+           observability test, failing its closure test—implicit host-state
+           domains included—because unnamed members lacking a named **Default
+           outcome** cause **Reachable, material harm**, or lacking available
+           automated evidence, such as one needing a human step or tooling the
+           repository never declares.
+         - A binding line or settled `Out of scope` item **Review surface**
+           outputs falsify per `references/verification-guide.md` **Realized
+           residuals**: a contradicted stated or implied premise, a realized
+           worst case failing the **Worst-case gate**, or an escape failing
+           `references/outcome-guide.md` **Accountability**.
+     - **Soft finding**—never a verdict input: speculative abstraction,
+       defensive bloat, or complexity no `R-NNN` grounds, cited from the
+       **Review surface**—never a theoretical risk or stylistic preference. Code
+       preventing **Reachable, material harm** counts as grounded—solely when
+       correcting its cause, never when masking an upstream fault at a symptom
+       site.
+     - **Observation**—never a verdict input, even when reproduced. Cite the
+       exact failed gate or exclusion basis on every relegated `R-NNN` miss or
+       harm candidate (in `REPORT` `Findings` and, on `Revision required`, in
+       `VERIFY.md` `## Observations`):
+       - _Unrequested_ edge-case coverage.
+       - A coverage extension: missing handling for a member outside an
+         `R-NNN`'s named members—open lines and implicit host-state domains
+         included—while every named member works and the **Review surface**
+         causes no **Reachable, material harm**.
+       - An `R-NNN`-miss candidate, outside `spec defect` lines, failing
+         **Realistic input** or **Reachable, plausible trigger**, or confined to
+         `SPEC.md` `Out of scope` residual risks.
+       - An `R-NNN` miss under one reading while another reading its text admits
+         within `Goal` holds, naming both readings.
+       - A harm candidate **Host verdict mapping** leaves non-blocking, or one
+         confined to `SPEC.md` `Out of scope` residual risks.
+       - A concern outside the **Verdict basis**, an _unrequested_ guardrail, or
+         a theoretical risk.
+       - A check failure the **Review surface** doesn't cause.
    - Head each `Hard block` and `Soft finding` with the `R-NNN` it concerns,
-     else `none` (leaving `Observations` heading-free), and assign each
-     `Hard block` one `Kind`: `requirement miss`, `harm`, `integrity`,
-     `check failure`, `measurement miss`, or `spec defect`.
-   - On any `Hard block`, draft `VERIFY.md` per `references/VERIFY.md`,
-     populating `## Context` whenever bounding `SPEC.md` settled exclusions or
-     assumptions exist and omitting any absent optional section (`## Context`,
-     `## Soft findings`, `## Observations`).
+     else `none`, leaving `Observations` heading-free.
+   - On any `Hard block`, draft `VERIFY.md` per `references/VERIFY.md`, omitting
+     any absent optional section (`## Soft findings`, `## Observations`).
    - Apply **Directives** and **Constraints**.
 5. **VERIFY**—Loop over **Verification** criteria for the verdict and the
    `VERIFY.md` draft:
    - On `Revision required`, audit the complete `VERIFY.md` draft per
      `references/artifact-audit-guide.md` for gaps, drifts, ambiguities,
-     incoherency, duplications, inconsistencies, and contradictions; return to
+     incoherency, duplications, inconsistencies, and contradictions—return to
      `ACT` to fix every finding before proceeding.
    - For each failure: return to `ACT`, complete the evaluation, then re-enter
      `VERIFY`.
-   - Exit only when every criterion passes.
-   - Halt only on a **Halt conditions** entry.
+   - Exit once every criterion passes.
+   - Halt solely on a **Halt conditions** entry.
 6. **PERSIST**—Write in order:
    - On a `Revision required` verdict, write `.spae/current/VERIFY.md`,
      replacing any prior copy.
@@ -211,47 +218,80 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
 ## Directives
 
 - Optimize all operations for agent, token, and context efficiency.
-- Favor precision over recall when judging harm: when evidence leaves intent or
-  defect status ambiguous, route the item to `Observation` rather than assuming
-  a defect. Never apply this leniency to confirmed integrity violations.
+- Apply `references/defect-judgment-guide.md`,
+  `references/defect-categories-guide.md`,
+  `references/holistic-change-guide.md`, `references/outcome-guide.md`, and
+  `references/verification-guide.md` with these mappings:
+  - **Verdict basis**: every `R-NNN` as written, regressions from the baseline
+    and admitted implementation defects across the **Review surface**, and
+    integrity—plus spec defects in the binding lines themselves. `SPEC.md`
+    `## Revision focus` and `## Guidance` never feed it.
+  - **Baseline behavior**: what the source at `SPEC.md` `## Origin` `Baseline`
+    does outside the paths `Dirty at start` lists, read with _read-only_ git,
+    serving as the **baseline**—none when `Baseline` reads `none`.
+  - **Review surface**: every change from the `Baseline` commit to the worktree,
+    serving as the reviewed work—tracked diffs
+    (`git --no-pager diff --no-ext-diff <Baseline>`) plus _untracked_ files
+    (`git --no-pager ls-files --others --exclude-standard`), minus `.spae/` and
+    the paths `## Origin` `Dirty at start` lists. When `Baseline` reads `none`,
+    the files `PLAN.md` task `Scope`s cover. Tests and helpers it adds or
+    changes count as workstream-written.
+  - **Requirements**: the `R-NNN`s, per **Stated contracts**.
+  - **Realistic input**: per `references/outcome-guide.md` **Realistic input**,
+    with `SPEC.md` `## Origin` as the originating request.
+  - **Reachable, material harm**: harm passing **Reachable, plausible trigger**
+    and **Material harm**, outside **Immaterial effects** and **Low-impact
+    transient effects**.
+  - **Apparatus**: per **Apparatus as evidence**, a test, harness, normalizer,
+    or fixture flaw counts solely as evidence failing the `R-NNN` it serves—a
+    `requirement miss` on that `R-NNN` under **Proof required**, or a
+    `check failure` headed by it taking the **Remedy** when its test fails—never
+    a `harm` or `requirement miss` targeting the apparatus itself, unless an
+    `R-NNN` targets that apparatus.
+  - **Verdicts**: per **Host verdict mapping**, an admitted blocking defect
+    takes `Hard block`, and every other candidate takes `Observation` citing its
+    exact failed gate or exclusion basis. Never extend this leniency to
+    confirmed integrity violations or explicit `R-NNN` misses.
 - Refine and optimize `VERIFY.md` for agent consumption: agents read it for
   varied purposes, with no memory of this run:
   - Keep it self-contained, explicit, and token-dense per
-    `references/outcome-guide.md` **Self-contained units**, populating
-    `## Context` whenever bounding `SPEC.md` settled exclusions or assumptions
-    exist.
-  - State each `Hard block` with mandatory `Kind` (`requirement miss`, `harm`,
-    `integrity`, `check failure`, `measurement miss`, or `spec defect`) and
-    write `Expected` as the unmet `R-NNN` outcome or broken contract (on
-    realistic input where behavior applies), or integrity compliance without a
-    workaround—never widened, never prescribing a remedy—passing the closure,
-    premise, and observability tests (except when flagging a spec defect for
-    lacking one).
-  - Place an advisory remedy hint under a hard block's `Guidance` only when
+    `references/outcome-guide.md` **Self-contained units**.
+  - Write each `Hard block` per `references/VERIFY.md`, its `Expected` stating
+    what its **Verdict basis** demands—never widened, never prescribing a
+    general remedy—and passing the closure, premise, and observability tests,
+    except when flagging a spec defect for lacking one.
+  - Place an advisory remedy hint under a hard block's `Guidance` solely when
     every condition below holds (never applying or running fixes):
-    - The hint targets the traced root cause—never an integrity workaround.
-    - Hard-block `Evidence` and read-only static premise confirmation (confirmed
-      symbols, APIs, flags, contracts, and declared tooling) ground it.
-    - It contradicts neither `Expected`, another hard block, exclusions, nor
-      repository facts, per `references/outcome-guide.md` `## Guidance` and
-      premise test.
-  - Omit a hard block's `Guidance` when read-only analysis can't ground a
-    root-cause hint. Admit an `Avoid` hint naming a tempting workaround when
-    helpful.
-- Consult `references/prose-protocol.md`, `references/outcome-guide.md`, and
+    - The hint targets the traced root cause at its owning mechanism and passes
+      all six `references/holistic-change-guide.md` `## Tests` (`Cause`,
+      `Owner`, `Class`, `Amend`, `Coherence`, `Proportion`) with zero
+      **Patchwork smells**—never a symptom-site or integrity workaround.
+    - Hard-block `Evidence` and _read-only_ static premise and observability
+      confirmation (confirmed symbols, APIs, flags, contracts, observable
+      discriminators, and declared tooling) ground it.
+    - It contradicts neither `Expected`, another hard block, exclusions,
+      `TESTING*.md`, nor repository facts, per `references/outcome-guide.md`
+      `## Guidance`, premise test, and observability test.
+  - Omit a hard block's `Guidance` when _read-only_ analysis can't ground a
+    holistic root-cause hint. Admit an `Avoid` hint naming a tempting
+    symptom-site workaround when helpful.
+- Consult `references/prose-protocol.md`, `references/outcome-guide.md`,
+  `references/defect-judgment-guide.md`,
+  `references/defect-categories-guide.md`,
+  `references/holistic-change-guide.md`, and
   `references/artifact-audit-guide.md` before drafting and auditing `VERIFY.md`.
 - **IMPORTANT:** Return the result to the caller.
 
 ## Constraints
 
-- **Write scope**: write only `.spae/current/VERIFY.md` and
-  `.spae/current/STATE.json`. On `Pass`, delete `VERIFY.md` and the
+- **Write scope**: write `.spae/current/VERIFY.md` and
+  `.spae/current/STATE.json` alone. On `Pass`, delete `VERIFY.md` and the
   `.spae/current` symlink. Forbid all other writes. Write incidental run outputs
   (logs, reports, experiment files) to scratch: a private temporary directory
   outside the project, removed when the run ends. Scratch writes and byproducts
   of a command run for evidence, such as formatter rewrites, never count as this
   phase's writes. Never run a command for its write effect outside this scope.
-  Read source code only for analysis.
+  Read source code for analysis alone.
 - **Phase boundary**: judge the whole `workstream`, then complete it or hand off
   work to `/spec`.
 - **Version control and release**: never execute git mutations (staging,
@@ -269,33 +309,48 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
   - `STATE.json` `phase` other than `verify`, or explicit `status` other than
     `"active"`.
   - `SPEC.md` or `PLAN.md` missing, empty, or malformed (missing required
-    sections, zero `R-NNN` in `SPEC.md`, or zero `T-NNN` in `PLAN.md`).
+    sections—`## Origin` included—zero `R-NNN` in `SPEC.md`, or zero `T-NNN` in
+    `PLAN.md`).
   - A `PLAN.md` task absent from `tasks` or reading other than `"done"`, or any
     phantom key in `STATE.json` `tasks` (a task ID absent from `PLAN.md`).
   - Evidence can't run for a cause outside the repository: a broken external
     dependency or an environment failure.
-- **Scope control**: judge only `SPEC.md` requirements and `workstream`-caused
-  regressions, harm, and integrity violations, adding no requirements or verdict
-  inputs beyond them, and never widening a closed bound. `SPEC.md` `## Guidance`
-  never acts as a verdict input.
+- **Scope control**: judge the **Verdict basis** alone (`TESTING*.md` guides
+  execution and `Guidance` alone), adding no requirement or verdict input and
+  never widening a closed bound.
 
 ## Verification
 
-- Review `model` grounded before evaluation, every `R-NNN` judged against cited
-  automated evidence, and both tracked diffs and scoped _untracked_ files across
-  `PLAN.md` task `Scope`s reviewed for `workstream`-caused harm and integrity
-  violations.
-- Every non-trivial failure traced read-only to its earliest causal defect,
-  sibling `workstream` sites checked, and sibling `harm` or `integrity`
-  instances sharing one root cause collapsed into one `Hard block`.
+- Review `model` grounded per `references/defect-judgment-guide.md` **Model
+  grounding** before evaluation, every `R-NNN` present judged against cited
+  automated evidence, and the whole **Review surface** scanned in one structured
+  pass across all eight `references/defect-categories-guide.md` categories and
+  reviewed for harm and integrity violations.
+- Every non-trivial failure traced to its earliest causal defect and owning
+  mechanism and its sibling sites collapsed per
+  `references/defect-judgment-guide.md` **Causal tracing and sibling collapse**
+  and `references/holistic-change-guide.md`.
 - Every finding matching an `ACT` `Hard block` or `Soft finding` criterion
-  carries that tag, every other finding carries `Observation`, every `harm`
-  `Hard block` passes all three admission gates (**Reachable trigger**,
-  **Material harm**, and read-only **Practical, proportional root-cause
-  closure**), and every requirement-miss `Hard block` fails every reading its
-  `R-NNN` text admits within `Goal`, with effect outside the residual risks
-  `SPEC.md` `Out of scope` names.
-- Verdict reads `Pass` only with zero `Hard block` findings—any `Hard block`
+  carries that tag, every other finding carries `Observation`, and every
+  relegated `Observation` cites its exact failed gate or exclusion basis:
+  - Every `Hard block` rests on the **Verdict basis**—an `R-NNN`, a baseline
+    behavior or admitted implementation defect in the **Review surface**, an
+    integrity site, or a spec defect's binding line—never on input failing
+    **Realistic input** (synthetic or edited copies included), a contract
+    workstream-written tests or helpers alone state, an apparatus flaw apart
+    from its `R-NNN`, `## Revision focus`, or `## Guidance`.
+  - Every `requirement miss` fails every reading its `R-NNN` text admits within
+    `Goal`, with effect outside `SPEC.md` `Out of scope` residual risks, or
+    fails **Proof required**, and every behavioral `R-NNN` no test proves yields
+    one.
+  - Every `harm` names an admitted blocking defect per **Host verdict mapping**
+    against a baseline behavior or in newly added or modified `workstream` code.
+  - Every `spec defect` cites source, `## Origin`, or **Realized residuals**
+    outputs, plus its sibling sites when its remedy narrows or retires a clause.
+    Every closure-test failure among them rests on **Reachable, material harm**.
+  - Every failing workstream-written test breaking **Realistic tests** takes its
+    **Remedy** without flagging an `integrity` test-deletion violation.
+- Verdict reads `Pass` solely with zero `Hard block` findings—any `Hard block`
   yields `Revision required`.
 - On `Revision required`, the `VERIFY.md` draft matches `references/VERIFY.md`
   and complies with `references/prose-protocol.md` (zero copular verb forms,
@@ -303,40 +358,36 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
   - Self-contained: non-standard terms carry definitions on first use, and zero
     references to conversation context, prior runs, ephemeral proposal paths, or
     a prior `VERIFY.md` survive.
-  - `## Context` carries bounding `SPEC.md` settled exclusions and assumptions
-    whenever present, and absent optional sections (`## Context`,
-    `## Soft findings`, `## Observations`) stay omitted.
+  - Absent optional sections (`## Soft findings`, `## Observations`) stay
+    omitted.
   - Every `Hard block` and `Soft finding` headed by its `R-NNN`, else `none`,
     while `## Observations` stays heading-free.
-  - Every `Hard block` carries mandatory `Kind` (`requirement miss`, `harm`,
-    `integrity`, `check failure`, `measurement miss`, or `spec defect`), valid
-    `File` pointer (`path:line`, `path`, `multiple: path1, path2`,
-    `SPEC.md#R-NNN`, or `none (missing: path)`), `Expected`, `Actual`, and
-    reproducible `Evidence` (for `requirement miss`, `harm`, `integrity`, and
-    `check failure` blocks, including concrete realistic trigger where behavior
-    applies, reachable path, causal chain to the earliest defect, and sibling
-    `workstream` sites).
-  - Every `Expected` restates the unmet `R-NNN` outcome or broken contract (on
-    realistic input where behavior applies), or integrity compliance without a
-    workaround—never widened, never a remedy—and no `Concern` prescribes a
-    remedy.
+  - Every `Hard block` carries each required `references/VERIFY.md` field: a
+    valid `Kind` and `File` pointer, an `Expected` per **Directives**, an
+    `Actual`, and reproducible `Evidence` holding what its `Kind` demands.
+  - No `Concern` prescribes a remedy.
 - On `Revision required`, the `VERIFY.md` draft follows
   `references/outcome-guide.md` and stays contradiction-free:
-  - **Self-contained units**: a fresh agent holding only `VERIFY.md` and the
-    repository can act on every hard block without repeating the investigation.
+  - **Self-contained units**: a fresh agent holding `VERIFY.md` and the
+    repository alone can act on every hard block without repeating the
+    investigation.
   - **Substitution**, **Closure**, **Premise**, and **Observability** tests:
     every binding line passes all four (spec-defect findings naming an
     ungrounded or unobservable `R-NNN` excepted for the cited defect), and no
     binding line carves an exception into another without naming the exact
     fields, values, or slots it covers.
   - **Non-contradiction**: no two `Hard blocks` demand incompatible outcomes. No
-    `Hard block` contradicts `SPEC.md` settled exclusions, `Assumptions`, or
-    `## Context`. No `Soft finding` or `Observation` contradicts a `Hard block`.
-  - **`Guidance`**: every hard-block `Guidance` line targets the traced root
-    cause (never an integrity workaround), follows its rules, rests on its hard
-    block's `Evidence`, passes the premise test read-only (without applying or
-    running fixes), and contradicts neither `Expected`, another hard block,
-    exclusions, nor repository facts.
+    `Hard block` contradicts `SPEC.md` `Out of scope` or `Assumptions`, save a
+    `spec defect` naming that line. No `Soft finding` or `Observation`
+    contradicts a `Hard block`.
+  - **`Guidance`**: every hard-block `Guidance` line follows
+    `references/outcome-guide.md` `## Guidance`, targets the traced root cause
+    at its owning mechanism, passes all six
+    `references/holistic-change-guide.md` `## Tests` with zero **Patchwork
+    smells** (never a symptom-site or integrity workaround), rests on its hard
+    block's `Evidence`, passes the premise and observability tests _read-only_
+    (without applying or running fixes), and contradicts neither `Expected`,
+    another hard block, exclusions, `TESTING*.md`, nor repository facts.
 - On `Revision required`, complete `VERIFY.md` draft passes
   `references/artifact-audit-guide.md` with zero gaps, drifts, ambiguities,
   incoherency, duplications, inconsistencies, or contradictions.
@@ -356,10 +407,10 @@ Never read `.spae/current/VERIFY.md`, since `SPEC.md` holds all requirements.
 - Use lists and sub-lists for long sentences and dense paragraphs.
 - **Result contract**: orchestrating agents parse `Result`, so a missing,
   altered, or inconsistent result breaks orchestration.
-- End every run—completion, short-circuit, early stop, or halt—with the result
+- End every run—completion, short-circuit, mid-run stop, or halt—with the result
   template as the final message, never on progress narration.
-- Set `Result` to exactly one template literal, verbatim. Report an early stop
-  or halt lacking its own literal as `Failed`, with the reason under `Findings`.
+- Set `Result` to a single template literal, verbatim. Report a mid-run stop or
+  halt lacking its own literal as `Failed`, with the reason under `Findings`.
 - Emit the result template as live markdown—never in a code fence.
 - Output nothing outside the template.
 - Source every `SPAE Status` value from confirmed re-read, never from working

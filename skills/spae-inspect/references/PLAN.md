@@ -28,25 +28,29 @@ flowchart TD
 ### T-001: [Task title]
 
 - **Dependencies**: [none | T-00N, T-00M]
-- **Satisfies**: [Every R-NNN its Acceptance implements, for example R-001,
-  R-003 | none (enabling task, see Context)]
+- **Satisfies**: [Every `SPEC.md` ID its Acceptance implements—`F-NNN`s when
+  `SPEC.md` holds `## Revision focus`, else `R-NNN`s—for example R-001, R-003 |
+  none (enabling task, see Context)]
 - **Intent**: [One line: the goal this task serves and why it matters]
-- **Context**: [Entry-point paths, bounding `SPEC.md` or plan `Assumptions`,
-  enabling rationale when `Satisfies` reads `none`, plus facts a fresh agent
-  can't derive, including facts surfaced only while planning this task]
+- **Context**: [Entry-point paths, revision-focus evidence, bounding `SPEC.md`
+  or plan `Assumptions`, admitted enabling kind and rationale when `Satisfies`
+  reads `none`, plus facts a fresh agent can't derive, including facts surfaced
+  only while planning this task]
   - [Task-bound exclusion: settled rejection, residual risk, members a closed
-    line leaves unnamed, or a claim, distinction, or reading the premise,
-    observability, or ambiguity rules cut, bounding this task's outcomes—if
-    applicable]
+    line leaves unnamed, or a plan-added claim or distinction the premise or
+    observability test cut, bounding this task's outcomes—if applicable]
 - **Scope**:
   - [Change surface—module, behavior, or contract—including direct dependents
     the change breaks; never an edit list]
   - [Non-obvious off-limits area—if applicable]
 - **Acceptance**:
-  - [Observable outcome or contract under valid inputs]
-  - [Preserved behavior at risk—if applicable]
-  - [Failure mode / Edge case—if SPEC.md names it or the task's own change
-    introduces it]
+  - [Observable outcome or contract under valid inputs—or per-kind enabling
+    `Acceptance` when `Satisfies` reads `none`: structural and availability
+    assurances (tooling setup), observable contract behaviors (shared foundation
+    or contract), or cross-slice outcomes (integration/e2e test gate)]
+  - [Preserved behavior at risk—baseline behavior or met `R-NNN`—if applicable]
+  - [Failure mode or edge case—if a `Satisfies` line names it, or a branch,
+    error path, or boundary the task's own change adds]
 - **Verification**:
   - `[project command or existing test target]`—[outcomes it proves]
   - `[build or lint command]`—[outcomes it proves]
@@ -59,7 +63,7 @@ flowchart TD
 ## Risk notes
 
 - [Risk or data loss potential]
-- [Residual risk carried from `SPEC.md`, or cut by closure, premise,
-  observability, or ambiguity bounds—state worst case for unmeasured gains,
-  costs, model behaviors, or host behaviors]
+- [Residual risk carried from `SPEC.md`, or cut from a plan-added line by
+  closure, premise, or observability bounds—state worst case for unmeasured
+  gains, costs, model behaviors, or host behaviors]
 ````

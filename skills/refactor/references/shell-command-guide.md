@@ -2,10 +2,12 @@
 
 ## Directives
 
-- Redirect `stderr` with `2>&1` only, per the redirect syntax table.
-- Capture output to a file. **Never** pipe through `head`, `tail`, or
-  `grep`—in non-`TTY` mode, both sides block waiting for `EOF` that
-  never arrives.
+- Redirect `stderr` solely with the correct forms in the redirect syntax
+  table.
+- Capture output to a file, per the output capture pattern. **Never** pipe
+  through `head`, `tail`, or `grep`—in non-`TTY` mode, both sides block
+  waiting for `EOF` that never arrives. For unavoidable pipes, follow
+  [Pipelines](#pipelines-unavoidable-only).
 - Wrap all commands that spawn processes or produce output with
   `timeout -k 5 N`, per the timeout defaults table.
   - `timeout` moves the command into its own process group, so harnesses
@@ -34,22 +36,36 @@
 
 ### Redirect syntax
 
-| Correct           | Wrong           |
-| :---------------- | :-------------- |
-| `cmd > file 2>&1` | `cmd 2&>1`      |
-| `cmd 2>&1`        | `cmd &> file`   |
-| `cmd 2>/dev/null` | `cmd \|& other` |
+| Correct             | Wrong           |
+| :------------------ | :-------------- |
+| `cmd > file 2>&1`   | `cmd &> file`   |
+| `cmd 2>&1`          | `cmd 2&>1`      |
+| `cmd 2>&1 \| other` | `cmd \|& other` |
+| `cmd 2>/dev/null`   | —               |
 
 ### Timeout defaults
 
-| Type     | Seconds |
-| :------- | :------ |
-| Tests    | 60      |
-| Builds   | 120     |
-| Installs | 120     |
+| Type       | Seconds              |
+| :--------- | :------------------- |
+| Tests      | 60                   |
+| Builds     | 120                  |
+| Installs   | 120                  |
+| End-to-end | 300                  |
+| Composite  | Sum of chained steps |
+| Other      | 60                   |
+
+- Composite—one script chaining steps (for example, lint, build,
+  and test). Read its definition to find them.
+- Durations stated in project docs override these defaults.
+- Set the harness's own limit higher than `N`, or run in the background—
+  otherwise the harness gives up before `timeout` fires.
 
 `timeout` exits with code `124` on expiry, or `137` when `-k` escalates
 to `SIGKILL`—distinguishes a timeout from a real process failure.
+On either code, inspect the output:
+
+- Steady progress—raise `N`.
+- Stalled output—diagnose the freeze.
 
 ### Non-interactive environment variables
 
@@ -61,6 +77,15 @@ to `SIGKILL`—distinguishes a timeout from a real process failure.
 | `PAGER=cat`  | Suppresses pager (for example, `less`) on output  |
 
 ## Output capture pattern
+
+Forbidden—blocks on `EOF` in non-`TTY` mode:
+
+```sh
+cmd 2>&1 | head -n 20
+cmd | grep pattern
+```
+
+Approved:
 
 ```sh
 out=$(mktemp)
@@ -83,7 +108,7 @@ exit "${status}"
 Turn off buffering so consumers receive lines as they arrive:
 
 ```sh
-CI=true NO_COLOR=1 PAGER=cat timeout -k 5 60 stdbuf -oL cmd < /dev/null 2>&1 | grep -m 10 -E 'error|fail'
+CI=true NO_COLOR=1 PAGER=cat TERM=dumb timeout -k 5 60 stdbuf -oL cmd < /dev/null 2>&1 | grep -m 10 -E 'error|fail'
 ```
 
 - `stdbuf -oL`—`GNU/Linux` `coreutils`, or `unbuffer` on `macOS/BSD`

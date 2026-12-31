@@ -5,8 +5,8 @@
 - Trace every proposal claim to a `SPEC.md` disposition before `PERSIST`.
 - Guard against buried requirements in dense or long input.
 - Audit traced claims for proposal defects before disposition.
-- Apply to the `Draft` path only.
-- Skip on `Revision` (`Revision` consumes `VERIFY.md` findings directly).
+- Apply to the `Draft` path alone.
+- Skip on `Revision` (`Revision` carries `SPEC.md` forward).
 
 ## Categories and disposition
 
@@ -47,7 +47,7 @@
   `Testing strategy`, `## Guidance`) into pre-seeded ledger signatures before
   phase one.
 - Mark pre-seeded signatures as covered.
-- Still scan the full proposal each phase—pre-seeded signatures only remove
+- Still scan the full proposal each phase—pre-seeded signatures solely remove
   duplicates.
 
 ## Ledger audit
@@ -67,17 +67,24 @@
     mechanism.
   - **Verification**: a claim demanding a human-handed step or failing the
     `verification-guide.md` **Worst-case gate**.
+  - **Accountability**: a claim whose outcome carries an escape failing the
+    `outcome-guide.md` **Accountability** rule.
   - **Gap**: work the goal entails that no claim covers—updates to direct
     dependents a change breaks, companions `AGENTS.md` requires, and goal or
-    success criteria left unreached. Count only gaps on realistic input, as
+    success criteria left unreached. Count gaps on realistic input alone, as
     `SKILL.md` **Directives** defines it.
   - **Regression**: a claim altering behavior outside the goal.
+  - **Symptom**: per `holistic-change-guide.md`, a claim—a raw task's ask
+    included—placing its remedy at a symptom site while source confirms the
+    cause upstream, or adding a parallel mechanism beside an owning mechanism
+    source confirms.
   - **`AGENTS.md` violation**: a claim breaking an `AGENTS.md` constraint.
 - Record each defect: flag the affected entry with its class, and add each gap
   as a new entry under its category with `section-ref` `audit`.
 - Dispose per `SKILL.md` **Proposal fidelity**:
-  - Contradiction: the winning claim keeps its disposition, and the other moves
-    to `Out of scope` as superseded, with a one-line rationale.
+  - Contradiction: the winning claim keeps its disposition. The other narrows to
+    spare it, else moves to `Out of scope` as superseded, with a one-line
+    rationale.
   - Premise: rewrite a contradicted claim's disposition to source reality, or
     file it under `Out of scope` when moot. File an unconfirmed claim under
     `Out of scope` as a residual risk.
@@ -85,15 +92,21 @@
     boundary and file the unobservable distinction under `Out of scope` as a
     residual risk.
   - Verification: replace a human-handed step with automated evidence or file as
-    an `Out of scope` residual risk. On **Worst-case gate** failure, carry an
-    unattended measurement as an `R-NNN` per **Recorded measurements**, else
-    drop the part depending on it to `Out of scope` citing its worst case.
+    an `Out of scope` residual risk. On **Worst-case gate** failure, drop the
+    part depending on it to `Out of scope` citing its worst case, never
+    deferring the decision to a measured `R-NNN`.
+  - Accountability: apply the smallest correction the rule's remedy names to
+    `/spec`'s own lines, never a settled item.
   - Gap: a new closed `R-NNN` on the source's own keys and events, or
     `Assumptions` for a precondition. **Proposal fidelity** governs a gap whose
     closure requires a rejected alternative, a reopened closed list, an open
     class, a re-keyed source rule, an unobservable distinction, or
-    disproportionate `KISS`/`YAGNI` machinery for a rare or fallback-only path.
+    disproportionate `KISS`/`YAGNI` machinery for a rare or fallback path.
   - Regression: narrow the claim's disposition to spare the behavior.
+  - Symptom: within the qualified goal (`SKILL.md` **Proposal fidelity**),
+    redirect the claim's disposition to the cause or owning mechanism with the
+    smallest correction. Otherwise, keep the disposition as written and file the
+    cause under `Out of scope` as a residual risk.
   - `AGENTS.md` violation: conform the claim's disposition to `AGENTS.md`.
 
 ## Section coverage at VERIFY
@@ -121,10 +134,12 @@
     stating its worst case per **Honest residuals** when applicable.
   - Never carry recipes, rigs, coordinates, case matrices, measurement
     verification steps, or human-handed steps.
-- Route mechanism claims per `outcome-guide.md`: carry each as the `R-NNN`
-  stating its contract or outcome, and carry its mechanism into `## Guidance`
-  under that `R-NNN` only after it passes the `outcome-guide.md` premise test
-  (stripping unconfirmed hints). A mechanism a settled decision or `AGENTS.md`
-  fixes stays a constraint `R-NNN`.
+- Route mechanism claims by proposal section, each mechanism entering
+  `## Guidance` under the `R-NNN` it serves once it passes the
+  `outcome-guide.md` premise test (stripping unconfirmed hints):
+  - From `## Guidance`: there alone—never as an `R-NNN`.
+  - From every other section: also as the `R-NNN` stating its contract or
+    outcome. A mechanism a settled decision or `AGENTS.md` fixes stays a
+    constraint `R-NNN`.
 - Keep settled items—`Rejected` entries included—in their binding disposition,
   never duplicated into `## Guidance`.
