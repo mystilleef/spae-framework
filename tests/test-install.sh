@@ -46,17 +46,31 @@ else
 fi
 
 SYS_PATH=${PATH}
-REAL_CP="$(command -v cp)"
-REAL_CMP="$(command -v cmp)"
-REAL_MKDIR="$(command -v mkdir)"
-REAL_MV="$(command -v mv)"
-REAL_RM="$(command -v rm)"
-REAL_RMDIR="$(command -v rmdir)"
 RUNNER_UMASK=$(umask)
 # Fixed backup stamp for deterministic backup path assertions.
 FIXED_STAMP=20250101T000000Z
 RUN_TMP="$(mktemp -d "${TMPDIR:-/tmp}/spae-test-install.XXXXXX")"
 trap 'rm -rf "${RUN_TMP}"' EXIT INT TERM
+
+# Fixtures delegate here. Each tool runs on the runner's PATH: a wrapper that
+# forwards to the next match on PATH would otherwise find the fixture and loop.
+REAL_BIN="${RUN_TMP}/real"
+mkdir -p "${REAL_BIN}"
+for _tool in cmp cp mkdir mv rm rmdir; do
+  _tool_bin="$(command -v "${_tool}")"
+  cat > "${REAL_BIN}/${_tool}" << EOF
+#!/bin/sh
+PATH="${SYS_PATH}"
+exec "${_tool_bin}" "\$@"
+EOF
+  chmod 755 "${REAL_BIN}/${_tool}"
+done
+REAL_CMP="${REAL_BIN}/cmp"
+REAL_CP="${REAL_BIN}/cp"
+REAL_MKDIR="${REAL_BIN}/mkdir"
+REAL_MV="${REAL_BIN}/mv"
+REAL_RM="${REAL_BIN}/rm"
+REAL_RMDIR="${REAL_BIN}/rmdir"
 
 # Installer allowlist plus the interpreter, for restricted-PATH cases.
 TOOL_BIN="${RUN_TMP}/tools"
