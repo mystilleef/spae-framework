@@ -7,4 +7,4 @@ description: Orchestrates SPAE agents to generate a plan.
   name, spawn one subagent per call, and await its result before continuing.
 - OpenCode reserves `plan` and `build`: spawn `decompose` for the `plan` phase
   and `implement` for the `build` phase.
-- **IMPORTANT:** Return its result unmodified.
+- **IMPORTANT:** Return its result unmodified to prevent orchestration failures.

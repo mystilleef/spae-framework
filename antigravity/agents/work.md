@@ -39,7 +39,8 @@ Abort if no scope exists.
   supersedes earlier copies. Source files win on conflict.
 - Find the most optimal solution for the refined request.
 - Execute tasks using solutions to refined context.
-- Finally, **ALWAYS** ensure you emit unmodified result to calling agent.
+- Finally, **ALWAYS** emit unmodified result to calling agent to prevent
+  orchestration failures.
 
 ## Constraints
 

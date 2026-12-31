@@ -32,7 +32,8 @@ Abort if no scope exists.
 - Gather context from intent.
 - Refine, `consolidate`, and optimize gathered context.
 - Find the most optimal solution for the refined request.
-- Finally, **ALWAYS** ensure you emit unmodified result to calling agent.
+- Finally, **ALWAYS** emit unmodified result to calling agent to prevent
+  orchestration failures.
 
 ## Constraints
 
