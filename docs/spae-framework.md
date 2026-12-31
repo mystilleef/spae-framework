@@ -3,10 +3,10 @@
 The `SPAE` framework provides a high-bandwidth, state-persistent protocol for
 large language model (`LLM`) agents. Agents drive every phase: they author,
 consume, and act on every artifact, while humans supply intent and receive
-verified outcomes. It enables complex technical execution across many sessions,
-models, and harnesses without relying on conversational memory. It enforces
-rigorous engineering practices: reading before writing, slicing work vertically,
-and proving outcomes before advancing.
+verified outcomes. It enables complex technical execution across separate
+sessions, models, and harnesses without relying on conversational memory. It
+enforces rigorous engineering practices: reading before writing, slicing work
+vertically, and proving outcomes before advancing.
 
 ## Core principles
 
@@ -19,27 +19,35 @@ and proving outcomes before advancing.
   recommended solutions consumers weigh on their merits, then accept, partially
   accept, or ignore for a better solution. Acceptance and verification hold
   every consumer accountable, and no phase grades `Guidance` adherence.
-  `outcome-guide.md` defines the rule.
+  - **Binding**: outcomes, contracts, constraints, sourced decisions, and
+    non-derivable facts.
+  - **`Guidance`**: approaches, internal mechanisms, symbol inventories, and
+    test design.
+- **Fixed anchor**: `SPEC.md` `## Origin` records the request and the start
+  state once, and every later judgment—requirements, realism, baseline behavior,
+  verdicts—anchors to it, so no cycle's judge writes the next cycle's standard.
+  [Invariants](#invariants) state the rule.
 - **Fault-tolerant resumption**: agents keep no internal state. Every invocation
-  begins fresh, reading only external artifacts to determine the execution
-  cursor. The `STATE.json` phase advances only on phase completion, so dropped
+  begins fresh, reading external artifacts alone to determine the execution
+  cursor. The `STATE.json` phase advances solely on phase completion, so dropped
   connections, agent errors, or halted orchestration lose no finished work. Any
   harness resumes by rerunning the interrupted phase.
-- **Harness agnosticism**: the protocol requires only file `I/O` and large
-  language model prompting. It functions independently of specific tool wrappers
-  or proprietary memory systems.
+- **Harness agnosticism**: the protocol requires file `I/O` and large language
+  model prompting alone. It functions independently of specific tool wrappers or
+  proprietary memory systems.
 - **Maximum token density**: the system aggressively prunes context. Phases load
-  only specific file sections required for the immediate task.
+  specific file sections required for the immediate task alone.
 - **Atomic execution**: the framework decomposes all work into single-cycle
-  tasks that leave the system in a working state. Each task carries one outcome
-  group—`Acceptance` lines sharing one component or contract, provable through
-  one verification surface—and stands alone, as each skill does: fresh, isolated
-  agents build, test, and verify it in separate runs, needing only its text and
-  the repository. Its lines stay closed, observable, and jointly satisfiable,
-  and its `Context` names every exclusion bounding it. `/spec` audits the
-  requirement set and `/inspect` audits tasks against the `outcome-guide.md`
-  **Closure test**, **Premise test**, **Observability test**, **Consumer
-  bound**, and **Self-contained units**.
+  tasks sized for `Cold-start balance`—small enough for a fresh agent to build,
+  test, and verify in one run, cohesive enough to avoid brittle handoffs—so
+  every execution prefix `T-001..T-k` leaves the repository compiling and
+  passing checks. Each task carries one outcome group—`Acceptance` lines sharing
+  one component or contract, provable through one verification surface—and
+  stands alone, as each skill does: fresh, isolated agents build, test, and
+  verify it in separate runs, needing its text, listed `Dependencies` contracts,
+  and the repository alone. Its lines stay closed, single-reading, observable,
+  and jointly satisfiable, and its `Context` names every exclusion bounding it.
+  [Step 2](#step-2-plan-task-decomposition) states the decomposition rules.
 - **Full autonomy**: no phase, task, or verification step may require human
   execution, an attended or interactive terminal, or a human physically present
   to observe or respond. Deterministic, unattended automated waits—polling,
@@ -49,43 +57,106 @@ and proving outcomes before advancing.
 - **Practical verification**: prove outcomes with automated evidence an agent
   produces unattended, never replicating manual human testing for its own sake
   or handing a human a step. Settle feasibility before execution, isolate runs
-  from the user's live environment, execute requested empirical measurements
-  as planned work recorded in durable docs (keeping harnesses in scratch), and
+  from the user's live environment, execute requested empirical measurements as
+  planned work recorded in durable docs (keeping harnesses in scratch), and
   record outcomes lacking practical evidence as residual risks—applying
   worst-case assumptions and the worst-case gate. Verification observes:
   `/check` and `/verify` rerun planned evidence on finished work (and read
   durable recordings), so no step creates, regenerates, or overwrites what it
   judges.
-  `verification-guide.md` defines the evidence ladder and these rules, and
-  **Verification roles** assigns each phase its part.
+  - **Evidence ladder**: prefer, in order, existing tests and harnesses,
+    programmatic seams in existing test tooling, automated tools already
+    declared or installed, then a reported residual risk. Prove prose by reading
+    it against its outcome.
+  - **Worst-case gate**: keep a change solely when it still pays under its
+    residual worst cases. Otherwise, drop the part depending on it.
+- **Realistic tests**: tests prove behavior and requirements—exhaustive within
+  relevance, never fake, theoretical, or for their own sake. Each covers a
+  binding outcome, a branch the change adds, or a preserved behavior at risk,
+  drives realistic input through public entry points, and fails when its
+  behavior breaks. Every phase applies this rule.
+  - **Proof required**: a behavioral outcome automated evidence can reach, yet
+    no test proves, fails verification. Correct the code and tests, never the
+    requirement.
+  - **Remedy**: replace a test breaking this rule, or remove one tracing to no
+    outcome or re-proving a behavior another test proves, along with code
+    serving it alone.
+- **Defect judgment**: scan changed code across eight categories—correctness,
+  null and type safety, concurrency, security, resource management, error
+  handling, API misuse, and data integrity. Admit a defect solely when direct
+  evidence passes all three **admission gates**:
+  - **Reachable, plausible trigger**: realistic input or state traceable from a
+    real caller or public entry point.
+  - **Material harm**: a broken contract or invariant causing a user-observable
+    crash, wrong or corrupted output, data loss, or security exposure. Glitches
+    that self-recover without lasting damage never block.
+  - **Practical, proportional root-cause closure**: a minimal fix at the cause
+    that fits scope, public contracts, and available tooling.
+- **Holistic remedies**: aim every remedy at its confirmed cause in the **owning
+  mechanism**—the single source of truth for the concern—never at the symptom
+  site.
+  - Cover every sibling site sharing the cause, or record the rest.
+  - Prefer correcting, generalizing, or deleting an existing part to adding a
+    parallel one.
+  - Stop at the nearest cause correctable within scope, and record a deeper one
+    as a residual risk.
 
-## Verification roles
+## Invariants
 
-Each phase skill states its own role, and no skill carries this list.
+Every phase upholds these. Each skill carries its share in its own words.
 
-- **`/spec`**: decide the cheapest evidence proving each requirement, carry
-  requested measurements as `R-NNN`s proven by durable recordings, record
-  outcomes lacking practical evidence under `Out of scope` (with worst cases
-  for unmeasured empirical residuals), and enforce the worst-case gate.
-- **`/plan`**: bind each step to tooling confirmed available now, schedule
-  admitted new tooling as a task, plan measured outcomes as durable-doc
-  recording work with harnesses in scratch, and carry residual risks (with worst
-  cases) to `Risk notes`.
-- **`/inspect`**: challenge each step's feasibility, isolation, observation,
-  proportionality, recorded-measurement compliance, and `Risk notes` worst
-  cases, then rewrite failing steps or demote them to `Risk notes`.
-- **`/build`, `/fix`**: execute steps as planned, never discovering, installing,
-  or calibrating tooling ad hoc, run measurement harnesses in scratch (leaving
-  none outside the project's own checks) while recording results in durable
-  docs, and fail fast on a step that can't run.
-- **`/check`**: run planned steps, and halt on a step that can't run for a cause
-  outside the task diff. Flag as a gap a step the diff leaves unable to run, a
-  task-written test breaking `verification-guide.md`, a missing or incomplete
-  measurement recording whose worst case misses the outcome, or a measurement
-  harness left outside the project's own checks.
-- **`/verify`**: judge from automated evidence—flagging a measured `R-NNN`
-  lacking a complete recording whose worst case misses the requirement—and treat
-  `Out of scope` residual risks as observations, never verdict inputs.
+- **I1 Origin record**: `/spec` writes `SPEC.md` `## Origin` once on `Draft`—the
+  request's goal, settled items, and named realistic inputs, quoted, plus the
+  start commit and the paths dirty at start—and every revision copies it
+  verbatim.
+- **I2 Fixed contract**: `Draft` fixes the `R-NNN` set. A revision narrows,
+  corrects, or retires a line solely on a `spec defect` citing source or
+  `## Origin` evidence, keeping every ID. Verdicts never add requirements.
+- **I3 Fixed verdict basis**: `/verify` judges every `R-NNN` as written,
+  regressions from the baseline and admitted implementation defects across the
+  full baseline-to-worktree diff minus paths dirty at start, and integrity.
+  Findings reach the next cycle through `## Revision focus` and advisory
+  `Guidance`, never through requirements.
+- **I4 Product over apparatus**: requirements name the request's subject. Tests,
+  harnesses, normalizers, and fixtures serve as evidence, judged by one
+  question: does the product verdict fail when the product breaks? An apparatus
+  flaw leaves its `R-NNN` unproven—never its own requirement or harm—unless the
+  request targets the apparatus.
+- **I5 Realism from outside the loop**: realistic input comes from the
+  originating request—`## Origin`, or the active task derived from it—and
+  ordinary use. Inputs a reviewer or verifier introduced, edited copies of real
+  inputs, and loop artifacts never count.
+- **I6 Contracts from outside the work**: requirements, the baseline, and public
+  interfaces and docs predating the work state contracts. Tests and helpers the
+  reviewed work added prove contracts and never state them.
+- **I7 Spec authority**: `SPEC.md` holds sole authority, and `/spec` alone
+  changes it, outside-agent edits aside. `/plan` and `/inspect` carry it as
+  written, repair plan-side problems in `PLAN.md`, and halt at once on a
+  **spec-side defect**, reporting `Failed` with the `R-NNN` or `F-NNN` line and
+  its evidence. The closed list:
+  - Lines that can't hold together.
+  - A line resting on a premise the source falsifies.
+  - A line no automated evidence can prove.
+  - Wording with two readings, surviving `SPEC.md` context and codebase
+    evidence, that lead to different code.
+- **I8 Self-contained consumers**: each skill carries every artifact template it
+  parses. The producer's copy serves as source, and consumer copies stay
+  byte-identical.
+
+Accepted limits:
+
+- Without git, `Baseline` reads `none`: `/plan` and `/inspect` take the current
+  source as baseline behavior, and `/verify` judges no baseline regressions,
+  reviewing `PLAN.md` task `Scope`s for admitted implementation defects and
+  integrity instead.
+- Paths dirty at start carry no baseline behavior: `workstream` edits inside
+  them escape harm and integrity review, while `R-NNN` judgments still cover
+  them.
+- `/check` diffs the task's paths against `HEAD`, so earlier uncommitted work
+  there counts as reviewed work, which never states a contract.
+- `/build` can't tell baseline tests from tests earlier work wrote, so driving a
+  failing test green may keep one pinning behavior no contract states. `/check`
+  and `/verify` catch it through the test rule's **Remedy**.
 
 ## Execution guardrails
 
@@ -94,7 +165,8 @@ process inflation, agents maintaining or extending this framework must enforce
 these constraints:
 
 - **Protect the artifact limit**: reject any proposal to add new files beyond
-  the core three and the ephemeral `VERIFY.md` and `FIX.md` signals.
+  the core three and the ephemeral `VERIFY.md` and `FIX.md` signals. Add
+  sections, never files.
 - **Scale detail to task size**: don't force large-process behavior (heavy
   documentation) onto small tasks.
 - **Prefer codebase fit**: reject speculative, new design in favor of existing
@@ -105,18 +177,22 @@ these constraints:
   These artifacts maintain local execution state and don't belong in version
   control.
 - **Enforce phase write boundaries**: `/spec`, `/plan`, `/inspect`, `/check`,
-  and `/verify` may read repository code for context, but they may only write
-  their designated `SPAE` artifacts. Only `/build` and `/fix` may edit source
-  code, tests, configuration files, docs, or any other non-`SPAE` project file.
-  Every phase writes incidental run outputs to scratch: a private temporary
-  directory outside the project, removed when the run ends. Scratch writes and
-  byproducts of a command run for evidence, such as formatter rewrites, never
-  count as a phase's writes, and no phase runs a command for its write effect
-  outside its boundary.
-- **Fail forward, not sideways**: a task or phase failure in `/build`, `/check`,
-  or `/fix` halts orchestration immediately and never reroutes to `/spec` or any
-  other phase. Only `/verify`'s no-pass verdict returns a `workstream` to
-  `/spec`.
+  and `/verify` may read repository code for context, yet write their designated
+  `SPAE` artifacts alone. `/build` and `/fix` alone may edit source code, tests,
+  configuration files, docs, or any other non-`SPAE` project file. Every phase
+  writes incidental run outputs to scratch: a private temporary directory
+  outside the project, removed when the run ends. Scratch writes and byproducts
+  of a command run for evidence, such as formatter rewrites, never count as a
+  phase's writes, and no phase runs a command for its write effect outside its
+  boundary.
+- **Fail forward, not sideways**: a halt reports `Failed` to its caller and
+  leaves `phase` unchanged, never rerouting to another phase. No phase asks a
+  human mid-run, and no cap bounds cycles or retries. `/verify`'s
+  `Revision required` verdict alone returns a `workstream` to `/spec`.
+- **Outside edits, not mid-run amendments**: no phase accepts a goal change.
+  When humans intervene—after a spec-side halt, for example—outside agents edit
+  `SPEC.md` or `PLAN.md` directly, keeping `## Origin` in step with any intent
+  change, then the run resumes at the halted phase.
 
 ## Artifact location and workspace management
 
@@ -141,20 +217,22 @@ supports concurrent tasks.
 
 ### Path resolution protocol
 
-1. **Explicit**: if the user provides a `workstream` name (for example,
-   `/spec user-auth` or `/plan user-auth`), the agent operates in
-   `.spae/user-auth/` and updates the `current` symlink.
-2. **Implicit creation**: if the user omits the name during `/spec`, the agent
-   generates a slug (for example, `google-oauth-login`), creates the directory,
-   and updates the `current` symlink.
-3. **Implicit resumption**: if the user omits the name during `/plan`,
-   `/inspect`, `/build`, `/check`, or `/fix`, the agent resolves the `current`
-   symlink to locate the artifacts.
+1. **Explicit**: `/spec <name>` (for example, `/spec user-auth`) operates in
+   `.spae/user-auth/` and points the `current` symlink there.
+2. **Implicit at `/spec`**: without a name, `/spec` targets the `current`
+   symlink. Given a proposal, it reuses that target solely when the target lacks
+   `STATE.json` or reads `phase: spec`, `status: active`, else generates a slug
+   (for example, `google-oauth-login`) and creates the directory. Either way, it
+   points `current` at the result.
+3. **Implicit resumption**: `/plan`, `/inspect`, `/build`, `/check`, `/fix`, and
+   `/verify` take no name and resolve the `current` symlink.
 
 ## The canonical artifacts
 
 The framework restricts all state to three core files and two ephemeral signals
-per `workstream`.
+per `workstream`. Each Markdown artifact's template lives in its producer skill,
+and every consumer carries a byte-identical copy. Each skill carries its own
+`STATE.json` field reference and entry and exit snapshots.
 
 ### 1. `STATE.json` (The execution cursor)
 
@@ -190,44 +268,55 @@ The framework distinguishes **Critical Execution State** (`phase`,
   from the symlink target or working directory, and defaulting
   `status: "active"`).
 - **Hard Halt Boundaries**: every halt leaves `phase` unchanged, writes no
-  further `STATE.json` change, and reports `Result: Failed`. Execution halts
-  only on:
+  further `STATE.json` change, and reports `Result: Failed`. Each skill owns its
+  halt list. The shared boundaries:
   - `.spae/current` missing or dangling.
-  - `STATE.json` missing or holding unparseable JSON syntax, or a `phase` other
-    than the running phase.
-  - A missing or malformed input: `SPEC.md`, `PLAN.md`, `VERIFY.md` (at `/spec`
-    revision), `cursor.active_task_id`, the active task's `PLAN.md` entry, or
-    `FIX.md` (absent, naming another task, or listing no gap).
-  - Completed-task re-entry (`"done"` task at entry to build/check/fix), or a
-    task not `"done"` at entry to `/verify`.
-  - Unmet task dependencies.
-  - A defect no in-scope source edit closes:
-    - An infeasible or host-unobservable criterion (at `/check`, `/build`, or
-      `/fix`)—failing the premise or observability test, or requiring
-      unavailable tooling or dependencies, ungrounded host assumptions,
-      private-API access, or out-of-scope or excluded edits.
-    - An open criterion (at `/check`, `/build`, or `/fix`)—failing the closure
-      test—whose unnamed members realistic input reaches with an outcome no
-      named default covers, since settling its domain takes a plan decision.
-    - A root cause outside the task `Scope` or requiring out-of-scope or
-      excluded edits.
-    - A planned step that can't run, or a need for human presence.
+  - `STATE.json` missing, holding unparseable JSON syntax, naming a `phase`
+    other than the running phase, or holding an unexpected explicit `status`.
+  - A missing or malformed input: `SPEC.md` (`## Origin` included), `PLAN.md`,
+    `VERIFY.md` (at `/spec` revision), `cursor.active_task_id`, the active
+    task's `PLAN.md` entry, or `FIX.md` (absent, naming another task, or listing
+    no gap).
+  - Completed-task re-entry (`"done"` task at entry to `/build`, `/check`, or
+    `/fix`), a task not `"done"` at entry to `/verify`, or unmet task
+    dependencies.
+  - Zero actionable requirements at `/spec`, or zero tasks at `/plan` or
+    `/inspect`.
+  - A spec-side defect at `/plan` or `/inspect` (I7).
+  - A task or gap no in-scope edit can pass or close, at `/build`, `/check`, or
+    `/fix`: an infeasible line, an open line lacking a named default outcome
+    where realistic input reaches its unnamed members (at `/check`, solely when
+    they cause reachable, material harm), a root cause outside the task `Scope`,
+    a step that can't run for a cause outside the work, or a need for human
+    presence.
   - Unresolvable environment blockers.
-  - A `SPEC.md`-internal conflict no `PLAN.md` edit can resolve (at `/inspect`).
 
 ### 2. `SPEC.md` (The normalized truth)
 
-Contains distilled requirements and boundaries. Agents must read the codebase
-first to ensure the spec fits existing patterns.
+Distilled requirements anchored to a fixed origin. Agents read the codebase
+first so the spec fits existing patterns. Each section states its status:
 
-- **What**: core goal.
-- **Requirements**: specific, observable, testable, closed outcomes, contracts,
-  constraints, or sourced decisions—never mechanism lacking a source.
-- **Testing strategy**: global validation plan.
-- **Out of scope**: explicit boundaries and residual risks.
-- **Assumptions**: explicitly stated assumptions.
-- **Guidance**: advisory hints per requirement—carried from a proposal or
-  `VERIFY.md`—for `/plan` to pass into tasks, never binding.
+- **Origin** (fixed): the request's goal, settled items (decisions, rejected
+  alternatives, accepted limits, explicit exclusions), and named realistic
+  inputs, quoted, plus `Baseline` (start commit, else `none`) and
+  `Dirty at start` (paths `git status --porcelain` lists at start). `Draft`
+  writes it once, and every revision copies it verbatim.
+- **Goal** (binding): what the `workstream` accomplishes and why, with success
+  criteria.
+- **Requirements** (binding): `R-NNN` lines—observable, testable, closed
+  outcomes, contracts, constraints, or sourced decisions, never mechanism
+  lacking a source. A retired ID leaves a gap, never a renumbering.
+- **Testing strategy** (binding): each `R-NNN` mapped to its cheapest proof—a
+  test for each behavioral one an evidence-ladder rung reaches.
+- **Out of scope** (binding): explicit boundaries and residual risks, with worst
+  cases.
+- **Assumptions** (binding): constraining assumptions, else `None`.
+- **Revision focus** (directive, revisions alone): one `F-NNN` entry per
+  `VERIFY.md` hard block or merged cause group, each a target plus its evidence
+  inline. It directs the next plan, states no requirement, and never enters a
+  verdict.
+- **Guidance** (advisory): hints keyed by `R-NNN` on `Draft` or `F-NNN` on a
+  revision, rewritten each revision, for `/plan` to pass into tasks.
 
 ### 3. `PLAN.md` (The atomic task graph)
 
@@ -236,60 +325,58 @@ of work. The framework treats this file as immutable during the execution phase
 (`/build`, `/check`, or `/fix`).
 
 - **Dependencies**: prerequisite task IDs that form the `DAG` edges.
-- **Satisfies**: every `SPEC.md` requirement ID the task's `Acceptance`
-  implements, or `none` for an enabling task.
+- **Satisfies**: every coverage item the task's `Acceptance` implements—`F-NNN`s
+  when `SPEC.md` holds a revision focus, else `R-NNN`s—or `none` for an enabling
+  task.
 - **Intent**: one-line goal the task serves, so execution stays goal-aware.
-- **Context**: entry-point paths, facts a fresh agent can't derive, and every
-  exclusion bounding the task.
+- **Context**: entry-point paths, revision-focus evidence, facts a fresh agent
+  can't derive, and every exclusion bounding the task.
 - **Scope**: the surface the task may change—modules, behaviors, contracts—plus
   off-limits areas a fresh agent can't infer, never an edit list.
 - **Acceptance**: observable outcomes, contracts, and preserved behaviors at
-  risk, never implementation steps.
+  risk—baseline behavior or a met `R-NNN`—never implementation steps.
 - **Verification**: project commands or existing test targets, each mapped to
-  the outcomes it proves.
+  the `Acceptance` lines it proves.
 - **Guidance**: optional, advisory hints—an exemplar to mirror, a recommended
   solution, a tempting wrong approach, test hints.
 
 ### 4. `VERIFY.md` (The ephemeral revision signal)
 
-Created only when `/verify` detects gaps between implementation and
-specification, or `workstream`-introduced harm or integrity violations. Contains
-evidence-backed findings:
+Created solely on a `Revision required` verdict. Contains:
 
-- **Hard blocks**: requirement misses, material harm, integrity violations,
-  check breaks, measurement misses, and spec defects. Each states its unmet
-  outcome or contract (or integrity compliance without a workaround) alongside
-  concrete realistic triggers where behavior applies, causal chains to the
-  earliest defect, and sibling `workstream` sites.
+- **Hard blocks**: each headed by its `R-NNN`, else `none`, and resting on the
+  verdict basis—an `R-NNN`, a baseline behavior or admitted implementation
+  defect in the review surface, an integrity site, or a spec defect's binding
+  line. Its `Kind` reads `requirement miss` (a proof gap included), `harm`,
+  `integrity`, `check failure`, `measurement miss`, or `spec defect`. Each
+  states what its basis demands, with realistic triggers, causal chains to the
+  earliest defect and its owning mechanism, and sibling sites. A spec defect
+  cites source, `## Origin`, or outputs falsifying it: outputs contradicting its
+  premise or realizing a residual's worst case.
 - **Soft findings** and **Observations**: non-verdict context.
-- **Advisory `Guidance`**: root-cause remedy hints per hard block, never
-  symptom-site or integrity workarounds.
+- **Advisory `Guidance`**: remedy hints per hard block, following **Holistic
+  remedies**, never symptom-site or integrity workarounds.
 
-`/spec` consumes this file to trigger a revision cycle. `/verify` deletes this
-file upon a successful pass.
+`/spec` reads it on revision to amend spec defects and focus the next plan on
+every hard block. `/verify` deletes it on `Pass`.
 
 ### 5. `FIX.md` (The ephemeral gap signal)
 
-Created only when `/check` detects gaps between the active task's implementation
-and its `PLAN.md` entry, or implementation defects or integrity violations its
-changed code introduces. Contains:
+Created solely when `/check` finds gaps in the active task. Contains:
 
-- The task `Intent` and `Scope`.
-- Any task constraints, task-bound exclusions, decisions, and non-derivable
-  facts the closures depend on.
-- Each gap as the unmet outcome or contract (on realistic input where behavior
-  applies, or integrity compliance without a workaround), passing the premise
-  and observability tests—never the edit closing it—with file pointers and
-  reproducible evidence (for non-trivial gaps: concrete realistic trigger where
-  behavior applies, reachable path, causal chain to the earliest defect, and
-  sibling diff sites).
-- Advisory `Guidance`: the task's own (minus contradicted or workaround-inviting
-  hints), plus a root-cause closure hint per gap its evidence grounds—never a
-  symptom-site or `Integrity` workaround.
+- The task `Intent` and `Scope`, verbatim.
+- Task constraints, task-bound exclusions, decisions, and non-derivable facts
+  the closures depend on.
+- Each gap, tagged by its source (`Acceptance`, `Verification`, `Intent`,
+  `Scope`, `Defect`, `Integrity`, `Check`, `Verification guide`, or `Cleanup`),
+  as what its source demands—never the edit closing it—with a file pointer and
+  reproducible evidence.
+- Advisory `Guidance`: the task's own hints bearing on the gaps, plus a closure
+  hint per gap its evidence grounds, following **Holistic remedies**, never
+  symptom-site or integrity workarounds.
 
 Together they give full context to close the gaps without re-reading the whole
-plan. `/fix` consumes this file to scope its edits, then deletes it upon
-completion.
+plan. `/fix` consumes this file, then deletes it upon completion.
 
 ## The execution loop
 
@@ -297,199 +384,173 @@ Users or orchestrating agents invoke these skills in sequence. After `/inspect`,
 `/build` executes one atomic task, `/check` gates it against the plan, and
 `/fix` closes any gaps `/check` finds. The `build`-`check`-`fix` cycle repeats
 per task until `/check` clears it clean, then routes to `/build` for the next
-task or to `/verify` once the plan concludes.
+task or to `/verify` once the plan concludes. Each skill owns its rules: the
+steps below summarize roles alone.
 
 ### Step 1: `/spec` (Smart entry & requirements)
 
-- **Input**: new `workstream`: raw user prompt + codebase context. Revision:
-  `STATE.json` + `VERIFY.md` + codebase context.
-- **Action**: resolve `workstream` using explicit argument or `.spae/current`
-  target. For a new `workstream`, create the directory, update the symlink, and
-  initialize state. For an existing `workstream`, resume an interrupted draft
-  (`phase: spec`, `status: active`), or, on `status: revision_required` with
-  `VERIFY.md` present, write a new `SPEC.md` from scratch using `VERIFY.md`
-  findings and source inspection, halting otherwise. Audits the draft so its
-  requirements hold jointly, close input partitions, event quantifiers, and
-  implicit host-state domains (naming a default outcome for any remainder),
-  confirm observable host discriminators, and self-heal conflicts by precedence,
-  never halting on them.
-- **Output**: writes `SPEC.md`. Resets `STATE.json` (`phase: plan`,
-  `status: active`, `cursor: {}`, `tasks: {}`). Updates `.spae/current`.
+- **Input**: `Draft`: a proposal or task plus codebase context. `Revision`:
+  `SPEC.md`, `VERIFY.md`, and codebase context.
+- **Role**:
+  - `Draft`: writes `## Origin`, then distills testable requirements. Settled
+    items bind unless a proven defect unbinds them. Maps each `R-NNN` to its
+    cheapest proof, files outcomes lacking practical evidence under
+    `Out of scope` with worst cases, and enforces the worst-case gate.
+  - `Revision`: carries `SPEC.md` forward—`## Origin` verbatim, binding sections
+    unchanged save spec-defect amendments (narrow, correct, or retire, never
+    widen)—then writes one `## Revision focus` entry per hard block and rewrites
+    `## Guidance` from hard-block hints. Soft findings and observations never
+    add scope.
+- **Output**: writes `SPEC.md`, resets `STATE.json` (`phase: plan`,
+  `status: active`, `cursor: {}`, `tasks: {}`), and points `.spae/current` at
+  the `workstream`.
 - **Write scope**: `SPEC.md`, `STATE.json`, `.spae/current`, and the
-  `workstream` directory structure required to create them.
-- **Forbidden writes**: source code, tests, configuration files, docs,
-  `PLAN.md`, and any other non-`SPAE` project file.
+  `workstream` directory.
 
 ### Step 2: `/plan` (Task decomposition)
 
-- **Input**: `SPEC.md`.
-- **Action**: decomposes the specification into a Directed Acyclic Graph (`DAG`)
-  of atomic tasks. Orders tasks by dependency and risk. Ensures each task
-  carries one outcome group, stands alone, passes the premise and observability
-  tests and the consumer bound without widening ambiguous `SPEC.md` terms, and
-  leaves the system in a working state. Treats repository code as read-only.
-- **Output**: overwrites `PLAN.md`. Initializes `tasks` to `todo`, resets
-  `cursor: {}`, and updates `STATE.json` phase to `inspect`.
+- **Input**: `SPEC.md` plus _read-only_ source and git history, never
+  `VERIFY.md`.
+- **Role**: rewrites the plan from scratch, decomposing coverage items—each
+  `F-NNN` under a revision focus, else each `R-NNN`—into a `DAG` of atomic
+  tasks.
+  - **Partitioning**: defaults to one task. Keeps bordering tasks separate
+    solely when their outcomes fail independently, combining them makes the task
+    too large, another task must run between them, or one holds an enabling
+    role.
+  - **Enabling tasks**: admits a task satisfying no coverage item solely for
+    tooling setup, a foundation or contract two or more tasks share, or a
+    cross-slice integration test gate.
+  - **Working state**: keeps a breaking contract change atomic with its direct
+    dependents, or sequences it as expand, migrate, then contract when that
+    makes the task too large.
+  - **Dependencies**: lists solely needed tooling, directly consumed contracts,
+    shared file, config, or schema creation, and events, state, or results that
+    must exist first. Breaks every cycle.
+  - **Ordering**: places each task after its `Dependencies`, then riskiest
+    first: tooling setup and breaking changes lead, while cross-slice test
+    gates, standalone docs, and recorded measurements close.
+  - Carries `SPEC.md` as written and halts on a spec-side defect (I7).
+  - States each preserved behavior at risk—baseline behavior or a met `R-NNN`
+    the task's change could break—in that task's `Acceptance`. Tests and helpers
+    prove it, never define it.
+  - Binds each `Verification` step to tooling available now, maps every
+    `Acceptance` line outside prose to a proving step, plans measured outcomes
+    as durable-doc recording work, and carries residual risks to `Risk notes`.
+- **Output**: overwrites `PLAN.md`, initializes `tasks` to `todo`, keeps
+  `cursor: {}`, and sets `phase: inspect`.
 - **Write scope**: `PLAN.md` and `STATE.json`.
-- **Forbidden writes**: source code, tests, configuration files, docs,
-  `SPEC.md`, and any other non-`SPAE` project file.
 
 ### Step 3: `/inspect` (Optimization and verification)
 
-- **Input**: `SPEC.md` + `PLAN.md` + optional source-code context.
-- **Action**: performs gap analysis. Prioritizes concrete bugs, regressions,
-  contract breaks, and verification strength. It must not evolve into a
-  heavyweight governance stage. Reports findings as `Must fix`, `Should fix`, or
-  `Observations`. Rewrites plan lines and tasks that contradict `SPEC.md`,
-  source code, each other, or themselves—`SPEC.md` arbitrates requirements,
-  source code facts. Bounds each open, widened, or host-unobservable plan line
-  to the closest `SPEC.md`-grounded observable contract—closing any remainder
-  with a named default outcome and limiting producer obligations to what their
-  consumers act on—recording cut distinctions as task-bound exclusions and in
-  `Risk notes`. Halts without writing on a `SPEC.md`-internal conflict no
-  `PLAN.md` edit can resolve. Reads source code for analysis only.
-- **Output**: overwrites `PLAN.md` with the optimized version. When refinement
-  resizes the task set, renumbers to contiguous `T-NNN` IDs, updates every
-  in-plan reference, and re-derives the `STATE.json` `tasks` registry to match.
-  Sets `cursor.active_task_id: T-001` and updates `STATE.json` phase to `build`,
-  which signals execution readiness for `/build`.
+- **Input**: `SPEC.md`, `PLAN.md`, and _read-only_ source and git history, never
+  `VERIFY.md`.
+- **Role**: audits `PLAN.md` as one unit and against `SPEC.md`, then repairs
+  every finding, matching correction depth to severity rather than diff size.
+  - Shares `/plan`'s coverage, preserved-behavior, spec-authority, and halt
+    rules.
+  - Rewrites plan lines contradicting `SPEC.md`, source, other tasks, or
+    themselves, and repairs decomposition, hidden coupling, dependency, and
+    ordering defects.
+  - Challenges each step's feasibility, isolation, observation, and
+    proportionality, rebinding failing steps or demoting plan-added lines to
+    `Risk notes`.
+  - Reports findings as `Must fix`, `Should fix`, or `Observations`, and stays
+    lightweight, never a governance stage.
+- **Output**: rewrites `PLAN.md` on any repair, renumbering tasks and
+  re-deriving `tasks` when the set changes, sets `cursor.active_task_id: T-001`,
+  and sets `phase: build`.
 - **Write scope**: `PLAN.md` and `STATE.json`.
-- **Forbidden writes**: source code, tests, configuration files, docs,
-  `SPEC.md`, and any other non-`SPAE` project file.
 
 ### Step 4: `/build` (Atomic execution)
 
-- **Input**: `STATE.json` (cursor), `PLAN.md` (plan `Goal`, active task, its
-  `Intent`), and source code.
-- **Action**: executes exactly one atomic task. Halts on state drift at entry.
-  Writes the minimal code meeting each acceptance criterion and proves its
-  runtime behavior through comprehensive, robust tests—expected behavior,
-  failure modes, and edge cases—in whichever order it chooses, deriving tests
-  from the criteria, never from the implementation's output. Weighs the task
-  `Guidance` on its merits, accepting, partially accepting, or ignoring it, and
-  logs each divergence. Guards each preserved behavior at risk with a test
-  passing on the pre-task and post-task state. Proves tooling, configuration,
-  and docs criteria through planned verification steps, or by reading for prose
-  and recorded measurements (running measurement harnesses in scratch, leaving
-  none outside the project's own checks). Runs project checks. Reads forward
-  tasks to avoid foreclosing them but never implements beyond the active task.
-  Drives task verification to green, treating a failing check as ordinary
-  work—corrected at its cause—rather than a stop signal. Fails the task only
-  when it can't pass within its scope—an infeasible or host-unobservable
-  acceptance criterion requiring ungrounded host assumptions, private-API
-  access, or out-of-scope or excluded edits, a plan or spec defect (an open
-  criterion no named default closes included), or a broken external
-  dependency—never by gaming a test, modeling unnamed members ad hoc, or editing
-  the plan. When a task legitimately changes a contract, updates the tests it
-  invalidates to match, never weakening, skipping, or deleting a test to force a
-  pass.
-- **Output**: mutates source code. Leaves the active task `in_progress` in the
-  `tasks` registry—`/check` owns the `done` transition and cursor advance.
-  Updates `STATE.json` phase to `check`. The agent never edits `PLAN.md` during
-  this phase.
+- **Input**: `STATE.json` (cursor) and `PLAN.md`—the plan `Goal`, the active
+  task, its `Dependencies` contracts, and forward tasks—plus source. Never reads
+  `SPEC.md`.
+- **Role**: builds the active task alone.
+  - Writes the minimal code meeting each `Acceptance` line and tests meeting
+    **Realistic tests**, with the active task as the originating request.
+  - Guards each preserved behavior at risk with a test passing on the pre-task
+    and post-task state.
+  - Weighs task `Guidance` on its merits and logs each divergence.
+  - Executes `Verification` steps as planned, never discovering or installing
+    tooling, and treats a failing check as ordinary work corrected at its cause.
+  - Halts when the task can't pass within its scope, never gaming a test or
+    editing the plan.
+- **Output**: mutates source, leaves the active task `in_progress`, and sets
+  `phase: check`.
+- **Write scope**: source, tests, docs, and configuration the task requires,
+  plus `STATE.json`.
 
 ### Step 5: `/check` (Task verification gate)
 
-- **Input**: `STATE.json` (cursor) + `PLAN.md` (active task in full) + source
-  code + tests.
-- **Action**: self-heals metadata (`version`, `workstream`, `status`) and entry
-  state drift (`todo` or missing → `in_progress`, halting on `done`), grounds
-  the project's runtime execution model and trust boundaries, and verifies the
-  active task against `PLAN.md`:
-  - Runs project checks and task `Verification` steps, confirming every
-    `Acceptance` outcome on realistic input within the review model and no gap
-    against `Intent`.
-  - Traces each non-trivial failure backward, read-only, to the earliest defect
-    in its causal chain, checks sibling diff sites, and collapses sibling defect
-    or integrity sites sharing one root cause.
-  - Halts without writing `FIX.md` on an infeasible `Acceptance` line, an open
-    one whose unnamed members show a gap no named default covers, or any
-    `Acceptance`, `Verification`, `Intent`, or `Check` gap whose root-cause
-    closure requires edits outside task `Scope` or in an excluded area.
-  - Reviews tracked diffs and scoped _untracked_ task files for:
-    - Reachable, material implementation defects within task scope passing
-      **Reachable trigger** (synthetic reproduction proves mechanism, never
-      plausibility), **Material harm** (crash, wrong output, regression, or
-      broken stated contract), and read-only **Practical, proportional
-      root-cause closure** (never an `Integrity` workaround).
-    - Task-introduced `Integrity` violations (diagnostic suppressions,
-      type-contract weakening, config workarounds, weakened tests, gamed tests,
-      and symptom-site masking), even when checks pass.
-  - Relegates unconfirmed hypotheses, unnamed members, impractical closures
-    (redesigns, unavailable dependencies, public-contract breaks, unobservable
-    boundaries, disproportionate machinery, or workaround-only closures), and
-    misses or harm under contrived harnesses, hypothetical callers, out-of-model
-    threats, or adversarial host bypasses to observations.
-  - Reads source code for analysis only and ignores pre-existing uncommitted
-    files outside task scope.
-- **Output (Gaps found)**: writes `FIX.md` with the findings. Updates
-  `STATE.json` phase to `fix`. The active task stays `in_progress`.
-- **Output (Clean)**: marks the active task `done` in the `tasks` registry. With
-  tasks remaining, advances the cursor to the next `todo` task and updates
-  `STATE.json` phase to `build`. On the final task, keeps the cursor and updates
-  phase to `verify`.
+- **Input**: `STATE.json` (cursor), the active `PLAN.md` task, and source.
+- **Role**: runs the task's `Verification` steps and project checks, judges
+  `Acceptance` and `Intent` on realistic input, and scans the task diff—fix
+  rounds included—per **Defect judgment**, with the task's `Intent` and
+  `Acceptance` as requirements, tracing failures to their owning mechanism and
+  shaping advisory `Guidance` per **Holistic remedies**.
+  - Gaps: unmet `Acceptance` or `Intent`, admitted implementation defects,
+    integrity violations, failing steps or checks the diff causes, diff bloat,
+    leftover artifacts, and test-rule breaches—a behavioral `Acceptance` outcome
+    no test proves, or a task-written test breaking **Realistic tests**, passing
+    ones included.
+  - Relegates every other candidate to an observation citing its failed gate,
+    and reports any standalone real defect encountered outside task `Scope`
+    during _read-only_ inspection solely as a non-blocking observation under
+    `Findings` without writing it to `FIX.md`.
+  - Halts on an infeasible or harm-causing open line, a root cause outside
+    `Scope` (including an encountered out-of-scope defect causing an active-task
+    failure), or a step unable to run for a cause outside the task diff.
+- **Output (Gaps found)**: writes `FIX.md` and sets `phase: fix`, the task
+  staying `in_progress`.
+- **Output (Clear)**: marks the task `done`. With tasks remaining, advances the
+  cursor and sets `phase: build`. On the final task, keeps the cursor and sets
+  `phase: verify`.
 - **Write scope**: `FIX.md` and `STATE.json`.
-- **Forbidden writes**: source code, tests, configuration files, docs,
-  `SPEC.md`, `PLAN.md`, and any other non-`SPAE` project file.
 
 ### Step 6: `/fix` (Gap remediation)
 
-- **Input**: `STATE.json` (cursor), `FIX.md` (task, `Intent`, `Scope`,
-  `Context`, gaps, and `Guidance`), and source code. `FIX.md` carries all task
-  context.
-- **Action**: addresses exactly the gaps `FIX.md` lists, correcting each at its
-  root cause within the task `Scope`. Holds the same source-editing authority as
-  `/build`, and weighs `FIX.md` `Guidance` the same way. Self-heals metadata
-  (injects missing `version`, `workstream`, `status`) and state drift at entry
-  (`todo` → `in_progress`), and halts if the active task reads `done`. Proves
-  each behavior gap closed with a test failing on the pre-task state and passing
-  after. Iterates until the task's tests pass, treating a failing check as
-  ordinary work—corrected at its cause—rather than a stop signal. Fails the task
-  only when a gap can't close within scope—an infeasible or host-unobservable
-  finding requiring ungrounded host assumptions, private-API access, or
-  out-of-scope or excluded edits, a root cause outside the task `Scope`, a plan
-  or spec defect (an open criterion no named default closes included), or a
-  broken external dependency.
-- **Output**: mutates source code. Updates `STATE.json` phase to `check`, then
-  deletes `FIX.md`. The active task stays `in_progress`, and the agent never
-  marks it `done` or edits `PLAN.md`.
+- **Input**: `STATE.json` (cursor), `PLAN.md` task headers, `FIX.md`, and
+  source. Never reads `SPEC.md`.
+- **Role**: closes the listed gaps alone at their root causes and owning
+  mechanisms within the task `Scope` per **Holistic remedies**.
+  - Proves each behavior gap with a test driving its evidence's realistic
+    trigger, failing on the **fix-start state**—the working tree before the fix
+    run's first edit—and passing after.
+  - Closes a `Verification guide` gap—a test-rule breach—per **Realistic
+    tests**: a test proving the unproven outcome (**Proof required**), or the
+    **Remedy** on a rule-breaking test.
+  - Weighs `FIX.md` `Guidance` as `/build` weighs task `Guidance`, and halts
+    when a gap can't close within its scope.
+- **Output**: mutates source, sets `phase: check`, and deletes `FIX.md`. The
+  task stays `in_progress`.
+- **Write scope**: source, tests, docs, and configuration the root-cause
+  corrections require, plus `STATE.json` and the `FIX.md` deletion.
 
 ### Step 7: `/verify` (The arbiter)
 
-- **Input**: `STATE.json`, `SPEC.md`, `PLAN.md` (task IDs and `Scope`), and
-  source code.
-- **Action**: grounds the project's runtime execution model and trust
-  boundaries, then compares implementation strictly against explicit `SPEC.md`
-  requirements. Acts as the final arbiter of `workstream` completion:
-  - Inspects `workstream` tracked diffs and scoped _untracked_ files across
-    `PLAN.md` task `Scope`s, tracing each non-trivial failure backward,
-    read-only, to its earliest causal defect and collapsing sibling harm or
-    integrity sites sharing one root cause.
-  - Restricts `Revision required` verdicts to hard blocks:
-    - Requirement failures on realistic input within the review model, check
-      breaks, measurement misses, and spec defects (premise-falsified,
-      unobservable, or unprovable requirements).
-    - `workstream`-caused harm passing **Reachable trigger** (synthetic
-      reproduction proves mechanism, never plausibility), **Material harm**, and
-      read-only **Practical, proportional root-cause closure** (never an
-      integrity workaround).
-    - `workstream`-introduced `integrity` violations (diagnostic suppressions,
-      type-contract weakening, config workarounds, weakened tests, gamed tests,
-      and symptom-site masking), even when checks pass.
-  - Relegates contrived harnesses, hypothetical callers, out-of-model threats,
-    adversarial host bypasses, unconfirmed hypotheses, theoretical edge cases,
-    impractical closures, workaround-only closures, and handling missing for
-    unnamed members to observations.
-- **Output (Revision required)**: creates `VERIFY.md` with detailed findings.
-  Updates `STATE.json` with `status: revision_required`, `phase: spec`,
-  `cursor: {}`, and `tasks: {}`.
-- **Output (Pass)**: updates `STATE.json` with `status: completed` and
-  `phase: done`, then deletes `VERIFY.md` and removes `.spae/current`.
-- **Output (Failed)**: writes nothing, and `phase` stays `verify`. Covers
-  missing inputs, unfinished tasks, and environment failures.
+- **Input**: `STATE.json`, `SPEC.md` with its `## Origin`, `PLAN.md` task IDs,
+  and the review surface. Never reads `VERIFY.md`.
+- **Role**: judges the **verdict basis** (I3) as the sole arbiter of the
+  implementation:
+  - Every `R-NNN` as written, a behavioral one no test proves included.
+  - Regressions from the baseline and admitted implementation defects across the
+    **review surface**: the diff from `Baseline` to the worktree plus
+    _untracked_ files, minus `.spae/` and paths dirty at start—`PLAN.md` task
+    `Scope`s when `Baseline` reads `none`—scanned per **Defect judgment**.
+  - Integrity violations, and spec defects in binding lines.
+  - Takes realistic input from `## Origin`, counts apparatus flaws against the
+    `R-NNN` they serve (I4), traces failures to their owning mechanism and
+    shapes advisory `Guidance` per **Holistic remedies**, and relegates
+    candidates failing an admission gate to observations. `## Revision focus`
+    and `## Guidance` never feed the verdict.
+- **Output (Revision required)**: writes `VERIFY.md` and resets `STATE.json`
+  (`phase: spec`, `status: revision_required`, `cursor: {}`, `tasks: {}`).
+- **Output (Pass)**: sets `phase: done` and `status: completed`, then deletes
+  `VERIFY.md` and removes `.spae/current`.
+- **Output (Failed)**: writes nothing, and `phase` stays `verify`.
 - **Write scope**: `VERIFY.md`, `STATE.json`, and `.spae/current`.
-- **Forbidden writes**: source code, tests, configuration files, docs,
-  `SPEC.md`, `PLAN.md`, and any other non-`SPAE` project file.
 
 ## Standardized output and feedback
 
@@ -560,7 +621,7 @@ required next command:
 ```
 <!-- prettier-ignore-end -->
 
-#### D. Task clear feedback (after `/check`, clean, tasks remain)
+#### D. Task clear feedback (after `/check`, clear, tasks remain)
 
 <!-- prettier-ignore-start -->
 ```md
